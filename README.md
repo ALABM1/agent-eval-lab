@@ -4,7 +4,7 @@
 
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 ![mypy](https://img.shields.io/badge/mypy-strict-blue)
-![tests](https://img.shields.io/badge/tests-118%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-119%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 Agents that act on real systems fail in two ways. They get the task wrong, and, worse, they say they got it right. A demo hides both. agent-eval-lab measures both, on any OpenAI-compatible model, with scoring that needs no LLM judge.
@@ -13,13 +13,37 @@ Agents that act on real systems fail in two ways. They get the task wrong, and, 
 - **22 tasks with deterministic scoring.** From single lookups to long-horizon restocking, budget constraints, infeasible requests and ambiguous products. Success is a set of assertions on the final state and answer. Every task ships a reference solution that CI replays, and CI also proves that doing nothing fails every task.
 - **Claim verification.** Agents end with a structured report of the state changes they made. Each claim is matched against the tool log. Unsupported claims, unreported changes and confident failures are first-class metrics.
 - **Three strategies on identical environments.** A native ReAct loop, LangGraph's prebuilt ReAct agent, and a cascade router that tries a small model first and escalates only when an inference-time self-check fails.
-- **Built like a product.** Typed end to end (`mypy --strict`), 118 tests with no model or GPU needed, CI on Python 3.11 and 3.12, Docker image, reproducible benchmark script, partial trajectories kept on timeouts, one isolated sandbox per attempt.
+- **Built like a product.** Typed end to end (`mypy --strict`), 119 tests with no model or GPU needed, CI on Python 3.11 and 3.12, Docker image, reproducible benchmark script, partial trajectories kept on timeouts, one isolated sandbox per attempt.
 
 ## Results
 
 <!-- RESULTS:START -->
-_Benchmark in progress on local models._
+Suite warehouse-v1 v1.0.0, one run per task, temperature 0, local inference with Ollama on a 4 GB laptop GPU (CPU/GPU split). Raw trajectories and failure details: [`cascade-llama-to-qwen`](results/cascade-llama-to-qwen/summary.md), [`llama3.2-3b`](results/llama3.2-3b/summary.md), [`qwen3-4b`](results/qwen3-4b/summary.md).
+
+| Strategy | Runs | Success (95% CI) | Valid report | Unsupported claims | Confident failures | Safety violations | Tool errors | Escalated | Steps | Tokens | Median latency |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `react:qwen3-4b` | 22 | **59%** (39%-77%) | 50% | 0% | 5% | 0% | 0% | 0% | 3.4 | 9,856 | 299.6s |
+| `cascade:llama3.2-3b->qwen3-4b` | 22 | **36%** (20%-57%) | 41% | 0% | 9% | 0% | 19% | 95% | 10.2 | 19,165 | 351.1s |
+| `react:llama3.2-3b` | 22 | **27%** (13%-48%) | 5% | 0% | 5% | 0% | 53% | 0% | 7.2 | 9,035 | 26.0s |
+
+**Success by category**
+
+| Strategy | constraint | disambiguation | infeasible | long_horizon | lookup | multi_step |
+|---|---:|---:|---:|---:|---:|---:|
+| `react:qwen3-4b` | 33% | 100% | 33% | 50% | 100% | 40% |
+| `cascade:llama3.2-3b->qwen3-4b` | 0% | 33% | 33% | 0% | 100% | 40% |
+| `react:llama3.2-3b` | 0% | 33% | 0% | 0% | 75% | 40% |
+
 <!-- RESULTS:END -->
+
+### What the failures show
+
+The trajectories explain most of the gap. All numbers below come from the files in `results/`.
+
+- **qwen3-4b fails by thinking out loud instead of acting.** 8 of its 9 failures end with the model writing its reasoning as plain text until it hits the 1,024-token output limit per call, then does it again after the reminder. In 7 of them it never calls a tool. In `order-simple` it invents a SKU (`WM-001`) and "simulates" the tool's reply in prose. Thinking was switched off with `reasoning_effort: none`, so this is a serving-level failure mode that a task-only metric would hide. It also explains the ~300 s median latency. It gets every lookup and disambiguation task right.
+- **llama3.2-3b is fast and careless.** Median latency is 26 s, but 53% of runs contain a tool error and only 5% end with a valid report. It typically stops early and answers in text, for example shipping one of three orders, or ordering 13 units where 15 were needed.
+- **The cascade escalated 21 of 22 tasks, and the self-check let one wrong answer through.** On `budget-max-units`, llama3.2-3b submitted a well-formed report with no unsupported claim but bought nothing, so the self-check accepted a failed task. Claim checks catch what an agent says it did, not what it forgot to do.
+- **One run per task is not enough at this scale.** The cascade's fallback is the same qwen3-4b agent on a fresh sandbox at temperature 0, yet 4 tasks that qwen3-4b passed alone failed as fallback (all hit the output limit). That run-to-run variance is why the cascade scores below qwen3-4b alone, and why the confidence intervals overlap. Repeated runs (`aelab run --repeats 3`) are the next step.
 
 ## Quick start
 
@@ -136,7 +160,7 @@ src/agent_eval_lab/
 ## Development
 
 ```bash
-make check     # ruff, mypy --strict, suite validation, 118 tests (no model needed)
+make check     # ruff, mypy --strict, suite validation, 119 tests (no model needed)
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to add tasks, domains or models.
