@@ -1,0 +1,75 @@
+# Architecture
+
+agent-eval-lab measures how reliably a tool-calling agent completes multi-step business tasks,
+and whether what it *reports* matches what it *did*. It is built so that every number is
+reproducible and every failure is explainable from a saved trajectory.
+
+```mermaid
+flowchart LR
+    subgraph Suite["Task suite (YAML)"]
+        T[instruction + seed + checks + gold]
+    end
+    subgraph Run["One attempt (isolated)"]
+        S[Seeded warehouse state] --> M[MCP server<br/>10 typed tools]
+        A[Agent strategy<br/>ReAct / LangGraph / Cascade] <-->|tool calls over MCP| M
+        L[LLM endpoint<br/>OpenAI-compatible] <--> A
+    end
+    T --> S
+    A -->|trajectory| J[(results.jsonl)]
+    M -->|final state| SC[Scorer]
+    J --> SC
+    SC --> R[Report<br/>Markdown / JSON]
+```
+
+## Components
+
+| Module | Responsibility |
+|---|---|
+| `domain.py` | Warehouse business rules: atomic multi-line orders, no negative stock, cancellation and shipping rules, purchase budget. Pure Python, no I/O. |
+| `fixtures.py` | Default catalog and per-task seed patches (stock overrides, budget, historical orders). |
+| `mcp_server.py` | Exposes the domain as 10 MCP tools with typed inputs and MCP annotations (read-only, destructive). Business errors become `ToolError`s with actionable messages. Runs in-process for evaluation or over stdio (`aelab serve`). |
+| `tasks.py` | Task and suite schemas, 9 deterministic check types, suite loading, reference-solution replay. |
+| `toolsession.py` | Bridges an MCP client session to OpenAI-style tool definitions. Inlines `$ref` schemas so small models see flat JSON Schema. |
+| `llm.py` | `ChatModel` protocol. `OpenAICompatibleModel` (timeouts, retries, token usage) and `ScriptedModel` for offline tests. |
+| `agents.py` | `ReActAgent` (native loop) and `langgraph_attempt` (LangGraph prebuilt ReAct agent on the same tools). |
+| `claims.py` | The structured end-of-task report, and verification of each claim against the tool log. |
+| `scoring.py` | Per-run metrics, and the inference-time `self_check` used by the cascade. |
+| `runner.py` | Environments, strategies (single, cascade, LangGraph), deadlines, JSONL persistence. |
+| `report.py` | Aggregation with Wilson 95% intervals, Markdown and JSON output. |
+| `cli.py` | `aelab` command line. |
+
+## Design decisions
+
+**Deterministic scoring, no LLM judge.** Success is a set of assertions on the final state and
+the final answer (`stock`, `order_has_line`, `purchase_qty`, `no_state_change`, ...). A judge
+model would add cost, variance and its own failure modes. Every task also ships a reference
+solution; CI replays it to prove the task is solvable, and checks that "doing nothing" fails, so
+no check can pass vacuously.
+
+**One isolated environment per attempt.** Each attempt gets a fresh seeded state and its own MCP
+server instance in the same process. No shared state, no ordering effects between tasks, and the
+scorer can read the final state directly.
+
+**Claims are verified from the trajectory alone.** The agent ends with `submit_report`, listing
+one structured claim per state change. A claim is supported only if a distinct successful tool
+call produced it. Because this needs no ground truth, the same check can run in production as a
+guardrail, and here drives the cascade.
+
+**Cascade routing.** A small model tries first. If its self-check fails (no valid report, an
+unsupported claim, or a state change it did not report), the sandbox is discarded and a larger
+model retries from scratch. This assumes changes can be thrown away (dry-run or staging). The
+report shows the escalation rate next to success and tokens, so the trade-off is visible.
+
+**Failure is data, not an exception.** Malformed JSON arguments, unknown tools and business
+errors are returned to the agent as tool errors and counted. Timeouts and crashes keep the
+partial trajectory. A broken task never stops a run.
+
+**Provider-agnostic.** Any OpenAI-compatible endpoint works. API keys are read from environment
+variables named in `configs/models.yaml` and are never written to results.
+
+## Adding a domain
+
+1. Write the business logic as a plain class with explicit errors (see `domain.py`).
+2. Expose it with an `MCPServer` (see `mcp_server.py`), mapping business errors to `ToolError`.
+3. Add check types for its state, and a YAML suite with reference solutions.
+4. `aelab validate --suite your-suite.yaml` must pass before any model is evaluated.

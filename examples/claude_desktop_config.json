@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "warehouse": {
+      "command": "uv",
+      "args": ["--directory", "/absolute/path/to/agent-eval-lab", "run", "aelab", "serve"]
+    }
+  }
+}

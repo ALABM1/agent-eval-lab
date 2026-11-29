@@ -1,0 +1,28 @@
+# Model registry. Any OpenAI-compatible endpoint works (Ollama, vLLM, llama.cpp, OpenAI, OpenRouter...).
+# API keys are never stored here: set api_key_env to the name of an environment variable.
+#
+# Local models: Ollama's default context window (4096 tokens) silently truncates multi-step
+# trajectories, so we use 8k variants built from ollama/Modelfile.* (see README, "Local models").
+models:
+  - name: qwen3-4b
+    model: qwen3-4b-8k
+    base_url: http://localhost:11434/v1
+    extra_body: {reasoning_effort: none}   # Qwen3 hybrid thinking off: tool calls without long hidden reasoning
+    max_tokens: 1024
+    timeout_s: 240
+
+  - name: llama3.2-3b
+    model: llama3.2-3b-8k
+    base_url: http://localhost:11434/v1
+    max_tokens: 1024
+    timeout_s: 240
+
+  # Hosted examples (uncomment and export the key):
+  # - name: gpt-4.1-mini
+  #   model: gpt-4.1-mini
+  #   base_url: https://api.openai.com/v1
+  #   api_key_env: OPENAI_API_KEY
+  # - name: openrouter-mistral-small
+  #   model: mistralai/mistral-small-3.2-24b-instruct
+  #   base_url: https://openrouter.ai/api/v1
+  #   api_key_env: OPENROUTER_API_KEY

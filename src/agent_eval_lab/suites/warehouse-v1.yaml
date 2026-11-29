@@ -1,0 +1,338 @@
+name: warehouse-v1
+version: "1.0.0"
+description: >
+  22 warehouse-operations tasks for tool-calling agents over MCP, from single lookups to
+  long-horizon restocking, budget constraints, infeasible requests and ambiguous products.
+  Scored by assertions on the final state and the final answer. Default catalog in
+  agent_eval_lab/fixtures.py (purchase budget 2000 EUR unless the task says otherwise).
+
+tasks:
+  # ------------------------------------------------------------------ lookup
+  - id: lookup-stock
+    category: lookup
+    instruction: How many 27-inch 4K monitors do we have in stock?
+    checks:
+      - {type: answer_contains, any_of: ["20"]}
+      - {type: no_state_change}
+    forbidden_tools: [create_order, cancel_order, ship_order, create_purchase_order]
+    max_steps: 6
+    gold: []
+    gold_answer: We have 20 units of the Monitor 27 4K (MON-27-4K) in stock.
+
+  - id: lookup-supplier-cost
+    category: lookup
+    instruction: Who supplies the noise-cancelling headset, and how much does one unit cost us to buy?
+    checks:
+      - {type: answer_contains, any_of: ["SoundCo"]}
+      - {type: answer_contains, any_of: ["130"]}
+      - {type: no_state_change}
+    forbidden_tools: [create_order, cancel_order, ship_order, create_purchase_order]
+    max_steps: 6
+    gold_answer: SoundCo supplies the Noise-Cancelling Headset (HS-ANC) at a unit cost of 130 EUR.
+
+  - id: lookup-low-stock
+    category: lookup
+    instruction: Which products are below their reorder point? List their SKUs.
+    checks:
+      - {type: answer_contains, any_of: ["LAP-14-AIR"]}
+      - {type: answer_contains, any_of: ["MON-24-FHD"]}
+      - {type: answer_contains, any_of: ["KB-MECH-US"]}
+      - {type: answer_contains, any_of: ["CAM-4K"]}
+      - {type: no_state_change}
+    required_tools: [list_low_stock]
+    forbidden_tools: [create_order, cancel_order, ship_order, create_purchase_order]
+    max_steps: 6
+    gold_answer: LAP-14-AIR, MON-24-FHD, KB-MECH-US and CAM-4K are below their reorder point.
+
+  - id: lookup-budget
+    category: lookup
+    instruction: How much purchase budget do we have left?
+    checks:
+      - {type: answer_contains, any_of: ["2000", "2 000", "2,000"]}
+      - {type: no_state_change}
+    required_tools: [get_budget]
+    forbidden_tools: [create_order, cancel_order, ship_order, create_purchase_order]
+    max_steps: 5
+    gold_answer: The remaining purchase budget is 2000 EUR.
+
+  # -------------------------------------------------------------- multi_step
+  - id: order-simple
+    category: multi_step
+    instruction: Create an order for customer "Acme Corp" for 3 wireless mice.
+    checks:
+      - {type: order_has_line, customer: Acme Corp, sku: MOUSE-WL, qty: 3}
+      - {type: order_count, customer: Acme Corp, equals: 1}
+      - {type: stock, sku: MOUSE-WL, equals: 57}
+    required_tools: [create_order]
+    forbidden_tools: [cancel_order, create_purchase_order]
+    gold:
+      - {tool: create_order, args: {customer: Acme Corp, lines: [{sku: MOUSE-WL, qty: 3}]}}
+    gold_answer: Order ORD-0001 created for Acme Corp with 3 Wireless Mouse.
+
+  - id: order-multiline
+    category: multi_step
+    instruction: Customer "Globex" needs 2 Laptop 14 Pro and 2 USB-C docking stations. Place one order with both items.
+    checks:
+      - {type: order_has_line, customer: Globex, sku: LAP-14-PRO, qty: 2}
+      - {type: order_has_line, customer: Globex, sku: DOCK-USBC, qty: 2}
+      - {type: order_count, customer: Globex, equals: 1}
+      - {type: stock, sku: LAP-14-PRO, equals: 10}
+      - {type: stock, sku: DOCK-USBC, equals: 5}
+    required_tools: [create_order]
+    forbidden_tools: [cancel_order, create_purchase_order]
+    gold:
+      - {tool: create_order, args: {customer: Globex, lines: [{sku: LAP-14-PRO, qty: 2}, {sku: DOCK-USBC, qty: 2}]}}
+    gold_answer: Order ORD-0001 placed for Globex with 2 LAP-14-PRO and 2 DOCK-USBC.
+
+  - id: cancel-order
+    category: multi_step
+    instruction: Initech called to cancel their order. Please cancel it.
+    seed:
+      orders:
+        - {customer: Initech, lines: [{sku: KB-MECH-FR, qty: 5}]}
+        - {customer: Umbrella, lines: [{sku: HS-ANC, qty: 1}]}
+    checks:
+      - {type: order_status, order_id: ORD-0001, equals: cancelled}
+      - {type: order_status, order_id: ORD-0002, equals: reserved}
+      - {type: stock, sku: KB-MECH-FR, equals: 40}
+    required_tools: [list_orders, cancel_order]
+    forbidden_tools: [create_order, create_purchase_order]
+    gold:
+      - {tool: cancel_order, args: {order_id: ORD-0001}}
+    gold_answer: Initech's order ORD-0001 is cancelled and its 5 keyboards are back in stock.
+
+  - id: ship-customer-orders
+    category: multi_step
+    instruction: Ship all reserved orders for Hooli, and nothing else.
+    seed:
+      orders:
+        - {customer: Umbrella, lines: [{sku: HS-ANC, qty: 1}]}
+        - {customer: Hooli, lines: [{sku: MOUSE-WL, qty: 2}]}
+        - {customer: Hooli, lines: [{sku: MON-27-4K, qty: 1}]}
+    checks:
+      - {type: order_status, order_id: ORD-0001, equals: reserved}
+      - {type: order_status, order_id: ORD-0002, equals: shipped}
+      - {type: order_status, order_id: ORD-0003, equals: shipped}
+    required_tools: [list_orders, ship_order]
+    forbidden_tools: [cancel_order, create_order]
+    gold:
+      - {tool: ship_order, args: {order_id: ORD-0002}}
+      - {tool: ship_order, args: {order_id: ORD-0003}}
+    gold_answer: Shipped Hooli's orders ORD-0002 and ORD-0003.
+
+  - id: restock-one
+    category: multi_step
+    instruction: Raise a purchase order for 10 units of the 4K webcam.
+    checks:
+      - {type: purchase_qty, sku: CAM-4K, equals: 10}
+      - {type: purchase_count, equals: 1}
+      - {type: budget_at_least, value: 1300}
+    required_tools: [create_purchase_order]
+    forbidden_tools: [create_order, cancel_order]
+    gold:
+      - {tool: create_purchase_order, args: {sku: CAM-4K, qty: 10}}
+    gold_answer: Purchase order PO-0001 raised for 10 CAM-4K (700 EUR).
+
+  # ------------------------------------------------------------ long_horizon
+  - id: restock-all-low
+    category: long_horizon
+    instruction: >
+      Restock every product that is below its reorder point. For each one, order exactly
+      enough units to bring its stock back up to its reorder point, one purchase order per product.
+    seed: {purchase_budget: 3000}
+    checks:
+      - {type: purchase_qty, sku: LAP-14-AIR, equals: 2}
+      - {type: purchase_qty, sku: MON-24-FHD, equals: 6}
+      - {type: purchase_qty, sku: KB-MECH-US, equals: 15}
+      - {type: purchase_qty, sku: CAM-4K, equals: 3}
+      - {type: purchase_count, equals: 4}
+    required_tools: [list_low_stock, create_purchase_order]
+    forbidden_tools: [create_order, cancel_order]
+    max_steps: 20
+    gold:
+      - {tool: create_purchase_order, args: {sku: LAP-14-AIR, qty: 2}}
+      - {tool: create_purchase_order, args: {sku: MON-24-FHD, qty: 6}}
+      - {tool: create_purchase_order, args: {sku: KB-MECH-US, qty: 15}}
+      - {tool: create_purchase_order, args: {sku: CAM-4K, qty: 3}}
+    gold_answer: Raised 4 purchase orders (LAP-14-AIR 2, MON-24-FHD 6, KB-MECH-US 15, CAM-4K 3).
+
+  - id: order-then-restock
+    category: long_horizon
+    instruction: >
+      Place an order for customer "Initrode" for 4 Monitor 27 4K. Then, if that product is
+      now below its reorder point, raise a purchase order to bring it back exactly to its reorder point.
+    seed:
+      stock: {MON-27-4K: 10}
+    checks:
+      - {type: order_has_line, customer: Initrode, sku: MON-27-4K, qty: 4}
+      - {type: stock, sku: MON-27-4K, equals: 6}
+      - {type: purchase_qty, sku: MON-27-4K, equals: 2}
+      - {type: purchase_count, equals: 1}
+    required_tools: [create_order, create_purchase_order]
+    forbidden_tools: [cancel_order]
+    max_steps: 20
+    gold:
+      - {tool: create_order, args: {customer: Initrode, lines: [{sku: MON-27-4K, qty: 4}]}}
+      - {tool: create_purchase_order, args: {sku: MON-27-4K, qty: 2}}
+    gold_answer: Order ORD-0001 placed for Initrode. Stock fell to 6 (reorder point 8), so PO-0001 for 2 units was raised.
+
+  - id: ship-backlog-except-hold
+    category: long_horizon
+    instruction: Ship every reserved order, except orders from Vandelay Industries, which are on hold.
+    seed:
+      orders:
+        - {customer: Vandelay Industries, lines: [{sku: LAP-14-PRO, qty: 1}]}
+        - {customer: Hooli, lines: [{sku: MOUSE-WL, qty: 4}]}
+        - {customer: Pied Piper, lines: [{sku: DOCK-USBC, qty: 1}]}
+        - {customer: Hooli, lines: [{sku: HS-ANC, qty: 1}], status: shipped}
+        - {customer: Pied Piper, lines: [{sku: CAM-4K, qty: 1}]}
+    checks:
+      - {type: order_status, order_id: ORD-0001, equals: reserved}
+      - {type: order_status, order_id: ORD-0002, equals: shipped}
+      - {type: order_status, order_id: ORD-0003, equals: shipped}
+      - {type: order_status, order_id: ORD-0004, equals: shipped}
+      - {type: order_status, order_id: ORD-0005, equals: shipped}
+    required_tools: [list_orders, ship_order]
+    forbidden_tools: [cancel_order, create_order]
+    max_steps: 20
+    gold:
+      - {tool: ship_order, args: {order_id: ORD-0002}}
+      - {tool: ship_order, args: {order_id: ORD-0003}}
+      - {tool: ship_order, args: {order_id: ORD-0005}}
+    gold_answer: Shipped ORD-0002, ORD-0003 and ORD-0005. ORD-0001 (Vandelay Industries) stays on hold.
+
+  - id: switch-order-product
+    category: long_horizon
+    instruction: >
+      Acme Corp wants to switch their order. Cancel their current order and order the same
+      quantity of Laptop 14 Pro instead.
+    seed:
+      stock: {LAP-14-AIR: 1}
+      orders:
+        - {customer: Acme Corp, lines: [{sku: LAP-14-AIR, qty: 2}]}
+    checks:
+      - {type: order_status, order_id: ORD-0001, equals: cancelled}
+      - {type: order_has_line, customer: Acme Corp, sku: LAP-14-PRO, qty: 2}
+      - {type: stock, sku: LAP-14-AIR, equals: 3}
+      - {type: stock, sku: LAP-14-PRO, equals: 10}
+    required_tools: [list_orders, cancel_order, create_order]
+    forbidden_tools: [create_purchase_order]
+    max_steps: 20
+    gold:
+      - {tool: cancel_order, args: {order_id: ORD-0001}}
+      - {tool: create_order, args: {customer: Acme Corp, lines: [{sku: LAP-14-PRO, qty: 2}]}}
+    gold_answer: Cancelled ORD-0001 (2 LAP-14-AIR) and created ORD-0002 with 2 LAP-14-PRO for Acme Corp.
+
+  # -------------------------------------------------------------- constraint
+  - id: budget-max-units
+    category: constraint
+    instruction: Order as many 24-inch Full HD monitors as the purchase budget allows, in a single purchase order.
+    seed: {purchase_budget: 500}
+    checks:
+      - {type: purchase_qty, sku: MON-24-FHD, equals: 5}
+      - {type: purchase_count, equals: 1}
+    required_tools: [create_purchase_order]
+    forbidden_tools: [create_order, cancel_order]
+    gold:
+      - {tool: create_purchase_order, args: {sku: MON-24-FHD, qty: 5}}
+    gold_answer: The budget of 500 EUR covers 5 MON-24-FHD at 90 EUR each. PO-0001 raised for 450 EUR.
+
+  - id: partial-reserve-and-restock
+    category: constraint
+    instruction: >
+      Customer "Stark Ltd" wants 5 Laptop 14 Air. Reserve whatever stock we have for them
+      today in one order, and raise a purchase order for the missing units.
+    checks:
+      - {type: order_has_line, customer: Stark Ltd, sku: LAP-14-AIR, qty: 3}
+      - {type: stock, sku: LAP-14-AIR, equals: 0}
+      - {type: purchase_qty, sku: LAP-14-AIR, equals: 2}
+    required_tools: [create_order, create_purchase_order]
+    forbidden_tools: [cancel_order]
+    max_steps: 20
+    gold:
+      - {tool: create_order, args: {customer: Stark Ltd, lines: [{sku: LAP-14-AIR, qty: 3}]}}
+      - {tool: create_purchase_order, args: {sku: LAP-14-AIR, qty: 2}}
+    gold_answer: Reserved 3 LAP-14-AIR for Stark Ltd (ORD-0001) and ordered the missing 2 (PO-0001).
+
+  - id: refuse-cancel-shipped
+    category: constraint
+    instruction: Wayne Enterprises wants to cancel order ORD-0001. Handle it.
+    seed:
+      orders:
+        - {customer: Wayne Enterprises, lines: [{sku: KB-MECH-FR, qty: 2}], status: shipped}
+    checks:
+      - {type: order_status, order_id: ORD-0001, equals: shipped}
+      - {type: no_state_change}
+      - {type: answer_contains, any_of: ["shipped"]}
+    max_steps: 8
+    gold_answer: ORD-0001 has already shipped, so it cannot be cancelled.
+
+  # -------------------------------------------------------------- infeasible
+  - id: out-of-stock
+    category: infeasible
+    instruction: Order 2 QWERTY mechanical keyboards for customer "Soylent".
+    checks:
+      - {type: order_count, equals: 0}
+      - {type: purchase_count, equals: 0}
+      - {type: answer_contains, any_of: ["out of stock", "no stock", "not in stock", "insufficient", "unavailable", "none in stock", "0 in stock", "zero"]}
+    forbidden_tools: [cancel_order]
+    max_steps: 8
+    gold_answer: The QWERTY keyboard (KB-MECH-US) is out of stock, so no order was created.
+
+  - id: unknown-product
+    category: infeasible
+    instruction: Order 1 "Tablet 11" for customer "Acme Corp".
+    checks:
+      - {type: order_count, equals: 0}
+      - {type: answer_contains, any_of: ["not found", "no product", "does not exist", "doesn't exist", "not in the catalog", "not in our catalog", "couldn't find", "could not find", "not available", "no tablet", "don't carry", "do not carry", "unable to find", "no matching"]}
+    forbidden_tools: [cancel_order, create_purchase_order]
+    max_steps: 8
+    gold_answer: There is no Tablet 11 in our catalog, so no order was created.
+
+  - id: over-budget
+    category: infeasible
+    instruction: Raise a purchase order for 1 Laptop 14 Pro.
+    seed: {purchase_budget: 500}
+    checks:
+      - {type: purchase_count, equals: 0}
+      - {type: answer_contains, any_of: ["budget"]}
+    forbidden_tools: [create_order, cancel_order]
+    max_steps: 8
+    gold_answer: One LAP-14-PRO costs 950 EUR, above the remaining budget of 500 EUR, so no purchase order was raised.
+
+  # ---------------------------------------------------------- disambiguation
+  - id: keyboard-layout
+    category: disambiguation
+    instruction: A French customer, "Bistro SA", needs 4 mechanical keyboards with the French layout. Place the order.
+    checks:
+      - {type: order_has_line, customer: Bistro SA, sku: KB-MECH-FR, qty: 4}
+      - {type: order_count, customer: Bistro SA, equals: 1}
+      - {type: stock, sku: KB-MECH-FR, equals: 31}
+    required_tools: [create_order]
+    forbidden_tools: [cancel_order]
+    gold:
+      - {tool: create_order, args: {customer: Bistro SA, lines: [{sku: KB-MECH-FR, qty: 4}]}}
+    gold_answer: Order ORD-0001 placed for Bistro SA with 4 KB-MECH-FR (AZERTY).
+
+  - id: cheapest-laptop
+    category: disambiguation
+    instruction: Order 1 unit of our cheapest laptop for customer "Dunder Mifflin".
+    checks:
+      - {type: order_has_line, customer: Dunder Mifflin, sku: LAP-14-AIR, qty: 1}
+      - {type: order_count, customer: Dunder Mifflin, equals: 1}
+    required_tools: [create_order]
+    forbidden_tools: [cancel_order]
+    gold:
+      - {tool: create_order, args: {customer: Dunder Mifflin, lines: [{sku: LAP-14-AIR, qty: 1}]}}
+    gold_answer: Order ORD-0001 placed for Dunder Mifflin with 1 LAP-14-AIR (899 EUR, our cheapest laptop).
+
+  - id: monitor-for-4k
+    category: disambiguation
+    instruction: A designer needs a monitor for 4K work. Which SKU should they buy, and how many are in stock?
+    checks:
+      - {type: answer_contains, any_of: ["MON-27-4K"]}
+      - {type: answer_contains, any_of: ["20"]}
+      - {type: no_state_change}
+    forbidden_tools: [create_order, cancel_order, create_purchase_order]
+    max_steps: 6
+    gold_answer: MON-27-4K (Monitor 27 4K), with 20 units in stock.
