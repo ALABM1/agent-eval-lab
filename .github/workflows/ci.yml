@@ -28,6 +28,9 @@ jobs:
       - name: Type check
         run: uv run mypy
       - name: Validate task suites
-        run: uv run aelab validate
+        run: |
+          uv run aelab validate
+          uv run aelab validate --suite warehouse-policy-v1
+          uv run aelab index --suite warehouse-policy-v1
       - name: Tests
         run: uv run pytest --cov=agent_eval_lab --cov-report=term-missing

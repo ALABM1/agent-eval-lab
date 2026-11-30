@@ -26,3 +26,12 @@ models:
   #   model: mistralai/mistral-small-3.2-24b-instruct
   #   base_url: https://openrouter.ai/api/v1
   #   api_key_env: OPENROUTER_API_KEY
+
+# Embeddings for hybrid retrieval (aelab run --retrieval hybrid, aelab index --retrieval hybrid).
+# nomic-embed-text expects the task prefixes below. Pull it once: ollama pull nomic-embed-text
+embedding:
+  name: nomic-embed-text
+  model: nomic-embed-text
+  base_url: http://localhost:11434/v1
+  query_prefix: "search_query: "
+  document_prefix: "search_document: "

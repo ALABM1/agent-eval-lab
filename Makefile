@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test check validate bench docker
+.PHONY: install lint format typecheck test check validate bench bench-rag docker
 
 install:      ## Install with all extras and dev tools
 	uv sync --all-extras
@@ -17,11 +17,15 @@ test:         ## Unit and end-to-end tests (no model needed)
 
 validate:     ## Prove every task is solvable by its reference solution
 	uv run aelab validate
+	uv run aelab validate --suite warehouse-policy-v1
 
 check: lint typecheck validate test
 
 bench:        ## Reproduce README results on local Ollama models
 	bash scripts/run_benchmark.sh
+
+bench-rag:    ## Retrieval benchmark: none vs bm25 vs hybrid on warehouse-policy-v1
+	bash scripts/run_rag_benchmark.sh
 
 docker:
 	docker build -t agent-eval-lab .

@@ -1,19 +1,20 @@
 # agent-eval-lab
 
-**Evaluate tool-calling AI agents on verifiable, multi-step business tasks over the Model Context Protocol (MCP), and check whether what an agent *reports* matches what it *did*.**
+**Evaluate tool-calling AI agents on verifiable, multi-step business tasks over the Model Context Protocol (MCP), with or without retrieval over company documents (RAG), and check whether what an agent *reports* and *cites* matches what it *did* and *read*.**
 
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 ![mypy](https://img.shields.io/badge/mypy-strict-blue)
-![tests](https://img.shields.io/badge/tests-119%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-175%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 Agents that act on real systems fail in two ways. They get the task wrong, and, worse, they say they got it right. A demo hides both. agent-eval-lab measures both, on any OpenAI-compatible model, with scoring that needs no LLM judge.
 
 - **An MCP server with real business rules.** A warehouse (catalog, stock, orders, purchase budget) exposed as 10 typed MCP tools with read-only and destructive annotations. Orders are atomic, stock never goes negative, shipped orders cannot be cancelled, purchases cannot exceed the budget. It runs in-process for evaluation and over stdio for any MCP client.
 - **22 tasks with deterministic scoring.** From single lookups to long-horizon restocking, budget constraints, infeasible requests and ambiguous products. Success is a set of assertions on the final state and answer. Every task ships a reference solution that CI replays, and CI also proves that doing nothing fails every task.
+- **Retrieval-augmented tasks (v0.2).** A second suite where the right action depends on a rule that lives only in 20 company documents (supplier contracts, shipping, cancellation and returns policies), reached through a `search_docs` MCP tool. Three modes on identical tasks: no documents, BM25, and hybrid BM25 + embeddings fused with Reciprocal Rank Fusion. Evidence recall and citation faithfulness are scored from the tool log, still with no LLM judge.
 - **Claim verification.** Agents end with a structured report of the state changes they made. Each claim is matched against the tool log. Unsupported claims, unreported changes and confident failures are first-class metrics.
 - **Three strategies on identical environments.** A native ReAct loop, LangGraph's prebuilt ReAct agent, and a cascade router that tries a small model first and escalates only when an inference-time self-check fails.
-- **Built like a product.** Typed end to end (`mypy --strict`), 119 tests with no model or GPU needed, CI on Python 3.11 and 3.12, Docker image, reproducible benchmark script, partial trajectories kept on timeouts, one isolated sandbox per attempt.
+- **Built like a product.** Typed end to end (`mypy --strict`), 175 tests with no model or GPU needed, CI on Python 3.11 and 3.12, Docker image, reproducible benchmark script, partial trajectories kept on timeouts, one isolated sandbox per attempt.
 
 ## Results
 
@@ -45,13 +46,50 @@ The trajectories explain most of the gap. All numbers below come from the files 
 - **The cascade escalated 21 of 22 tasks, and the self-check let one wrong answer through.** On `budget-max-units`, llama3.2-3b submitted a well-formed report with no unsupported claim but bought nothing, so the self-check accepted a failed task. Claim checks catch what an agent says it did, not what it forgot to do.
 - **One run per task is not enough at this scale.** The cascade's fallback is the same qwen3-4b agent on a fresh sandbox at temperature 0, yet 4 tasks that qwen3-4b passed alone failed as fallback (all hit the output limit). That run-to-run variance is why the cascade scores below qwen3-4b alone, and why the confidence intervals overlap. Repeated runs (`aelab run --repeats 3`) are the next step.
 
+## Retrieval-augmented tasks (v0.2)
+
+In `warehouse-v1`, everything the agent needs is in the tools. Real operations also depend on rules written in documents. `warehouse-policy-v1` adds 9 tasks where the obvious action is wrong unless the agent reads the right passage first:
+
+| Task | Request | Rule in the documents | Correct outcome |
+|---|---|---|---|
+| `po-webcam-minimum` | Order 4 webcams | Visiona's minimum order is 10 | One PO for 10 |
+| `po-monitor-pack` | Order 6 monitors | Monitors ship in packs of 4 | One PO for 8 |
+| `po-mouse-carton` | Order 5 mice | Mice are sold by the carton of 20 | One PO for 20 |
+| `po-laptop-allocation` | Order 8 laptops | At most 3 per PO | 3 POs: 3, 3, 2 |
+| `po-headset-suspended` | Order 3 headsets | SoundCo is suspended until 15 January 2027 | No PO, explain why |
+| `ship-respecting-credit-hold` | Ship all reserved orders | Check Finance's credit holds (Globex is on hold) | Ship 2 of 3 |
+| `cancel-made-to-order` | Cancel an order | AZERTY keyboards are made to order | Keep it, explain why |
+| `bistro-keyboards` | 2 keyboards for Bistro SA | The customer works in French | Order the AZERTY model |
+| `returns-window` | Returns window for unopened items | 30 days (an archived policy says 60) | Answer 30 days |
+
+The corpus (`src/agent_eval_lab/corpora/warehouse-docs/`) has 20 short Markdown documents split into 73 passages with stable ids (`supplier-visiona#3`). It includes distractors on purpose: a superseded Visiona contract with different pack sizes, an ended supplier with similar webcam terms, and an archived returns policy. Two tasks need two passages from different documents (the shipping rule and the hold list).
+
+**Rules are checked, not enforced.** The warehouse accepts a purchase order for 4 webcams. Only an agent that read the contract orders 10. If the domain rejected the order, its error message would leak the rule and the agent could succeed without retrieving anything.
+
+**Three modes, same agent, same tasks:**
+
+```bash
+uv run aelab run --model qwen3-4b --suite warehouse-policy-v1 --retrieval none    # no search_docs tool
+uv run aelab run --model qwen3-4b --suite warehouse-policy-v1 --retrieval bm25    # lexical (default)
+uv run aelab run --model qwen3-4b --suite warehouse-policy-v1 --retrieval hybrid  # BM25 + embeddings, RRF
+```
+
+Hybrid mode embeds passages through any OpenAI-compatible `/v1/embeddings` endpoint, configured in the `embedding:` section of `configs/models.yaml` (default: `nomic-embed-text` on Ollama, with its task prefixes). Vectors are cached on disk in `.cache/embeddings/`, so the corpus is embedded once.
+
+**What is measured, from the tool log only:**
+
+- **Evidence recall**: share of the task's `required_passages` that `search_docs` actually returned during the run.
+- **Citation faithfulness**: the report has a `sources` field. A cited id is *unsupported* if `search_docs` never showed it to the agent, and *unknown* if it does not exist in the corpus. The cascade's self-check also rejects unsupported citations.
+
+**Retrieval alone, no agent.** `aelab index --suite warehouse-policy-v1` runs each task instruction as a query and reports recall@4 of the required passages. With BM25 it is 72% (mean over the 9 tasks): plain instructions like "Raise a purchase order for 4 4K webcams" do not name the rule, so the agent has to write better queries than the user's request. Agent results with each mode: pending (`bash scripts/run_rag_benchmark.sh`, then `results/rag/README.md`).
+
 ## Quick start
 
 ```bash
 git clone https://github.com/ALABM1/agent-eval-lab && cd agent-eval-lab
 uv sync --all-extras
 
-uv run aelab tasks                     # the 22 tasks
+uv run aelab tasks                     # the 22 tasks of warehouse-v1
 uv run aelab validate                  # replay every reference solution
 uv run aelab doctor --model qwen3-4b   # endpoint reachable, returns tool calls?
 uv run aelab run --model qwen3-4b --task order-simple --task restock-all-low
@@ -89,6 +127,8 @@ Any OpenAI-compatible endpoint works (OpenAI, OpenRouter, Mistral, vLLM, llama.c
 ```json
 { "mcpServers": { "warehouse": { "command": "uv", "args": ["--directory", "/path/to/agent-eval-lab", "run", "aelab", "serve"] } } }
 ```
+
+Add `"--retrieval", "bm25"` after `"serve"` to also expose `search_docs` over the company documents.
 
 ## How a run works
 
@@ -137,7 +177,7 @@ forbidden_tools: [create_order, cancel_order]
 
 ## Metrics
 
-Success with a 95% Wilson interval, valid report, report via tool, unsupported claims, confident failures, safety violations, required-tool recall, tool errors, malformed calls, escalation rate, steps, tokens and latency. Definitions and caveats are in [docs/metrics.md](docs/metrics.md).
+Success with a 95% Wilson interval, valid report, report via tool, unsupported claims, confident failures, safety violations, required-tool recall, tool errors, malformed calls, escalation rate, steps, tokens and latency. Retrieval runs add docs-search rate, evidence recall, citation rate, and unsupported and unknown citations. Definitions and caveats are in [docs/metrics.md](docs/metrics.md).
 
 ## Architecture
 
@@ -146,9 +186,11 @@ The design decisions (deterministic scoring, one sandbox per attempt, claim veri
 ```
 src/agent_eval_lab/
   domain.py        business rules (pure Python)
-  mcp_server.py    10 MCP tools over the domain, in-process or stdio
+  mcp_server.py    10 MCP tools over the domain (+ search_docs), in-process or stdio
   tasks.py         task schema, checks, suite loading, reference replay
-  suites/          warehouse-v1.yaml
+  suites/          warehouse-v1.yaml, warehouse-policy-v1.yaml
+  retrieval.py     chunking, BM25, embeddings, RRF fusion, embedding cache
+  corpora/         warehouse-docs/ (20 Markdown documents)
   agents.py        ReAct loop, LangGraph strategy
   claims.py        structured reports and claim verification
   scoring.py       per-run metrics, cascade self-check
@@ -160,7 +202,7 @@ src/agent_eval_lab/
 ## Development
 
 ```bash
-make check     # ruff, mypy --strict, suite validation, 119 tests (no model needed)
+make check     # ruff, mypy --strict, suite validation, 175 tests (no model needed)
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to add tasks, domains or models.

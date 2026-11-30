@@ -18,6 +18,9 @@ htmlcov/
 results/_*/
 *.log
 
+# Embedding cache (aelab index / hybrid retrieval)
+.cache/
+
 # Secrets
 .env
 .env.*

@@ -43,6 +43,12 @@ class Summary(BaseModel):
     mean_tokens: float
     median_latency_s: float
     timeouts_or_errors: int
+    # Retrieval (v0.2). None when no run in the group had required passages.
+    evidence_recall: float | None = None
+    docs_search_rate: float = 0.0
+    citation_rate: float = 0.0
+    unsupported_citation_rate: float = 0.0
+    unknown_citation_rate: float = 0.0
 
 
 def summarise(results: Iterable[TaskResult]) -> list[Summary]:
@@ -58,6 +64,8 @@ def summarise(results: Iterable[TaskResult]) -> list[Summary]:
             cats[r.category].append(r.score.success)
         claims = sum(r.score.claims_total for r in rs)
         calls = sum(r.score.tool_calls for r in rs)
+        recalls = [r.score.evidence_recall for r in rs if r.score.evidence_recall is not None]
+        cites = sum(r.score.citations_total for r in rs)
         out.append(
             Summary(
                 strategy=strategy,
@@ -81,6 +89,11 @@ def summarise(results: Iterable[TaskResult]) -> list[Summary]:
                 timeouts_or_errors=sum(
                     r.final_attempt.stop_reason in ("timeout", "crashed", "model_error") for r in rs
                 ),
+                evidence_recall=statistics.fmean(recalls) if recalls else None,
+                docs_search_rate=sum(r.score.passages_retrieved > 0 for r in rs) / n,
+                citation_rate=sum(r.score.citations_total > 0 for r in rs) / n,
+                unsupported_citation_rate=(sum(r.score.citations_unsupported for r in rs) / cites) if cites else 0.0,
+                unknown_citation_rate=(sum(r.score.citations_unknown for r in rs) / cites) if cites else 0.0,
             )
         )
     return sorted(out, key=lambda s: -s.success_rate)
@@ -115,6 +128,20 @@ def to_markdown(summaries: list[Summary]) -> str:
     ]
     for s in summaries:
         lines.append(f"| `{s.strategy}` | " + " | ".join(_pct(s.by_category.get(c, 0.0)) for c in cats) + " |")
+    rag = [s for s in summaries if s.evidence_recall is not None]
+    if rag:
+        lines += [
+            "",
+            "**Retrieval**",
+            "",
+            "| Strategy | Searched docs | Evidence recall | Cited sources | Unsupported citations | Unknown citations |",
+            "|---|---:|---:|---:|---:|---:|",
+        ]
+        for s in rag:
+            lines.append(
+                f"| `{s.strategy}` | {_pct(s.docs_search_rate)} | {_pct(s.evidence_recall or 0.0)} "
+                f"| {_pct(s.citation_rate)} | {_pct(s.unsupported_citation_rate)} | {_pct(s.unknown_citation_rate)} |"
+            )
     return "\n".join(lines) + "\n"
 
 

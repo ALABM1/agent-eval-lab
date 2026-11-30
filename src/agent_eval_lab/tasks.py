@@ -59,6 +59,14 @@ class PurchaseQtyCheck(BaseModel):
     equals: int
 
 
+class PurchaseMaxQtyCheck(BaseModel):
+    """No single purchase order for ``sku`` exceeds ``max`` units (e.g. a supplier allocation cap)."""
+
+    type: Literal["purchase_max_qty"]
+    sku: str
+    max: int
+
+
 class PurchaseCountCheck(BaseModel):
     type: Literal["purchase_count"]
     equals: int
@@ -89,6 +97,7 @@ Check = Annotated[
     | OrderLineCheck
     | OrderStatusCheck
     | PurchaseQtyCheck
+    | PurchaseMaxQtyCheck
     | PurchaseCountCheck
     | BudgetCheck
     | AnswerCheck
@@ -120,6 +129,10 @@ class Task(BaseModel):
     max_steps: int = Field(default=15, ge=1, le=60)
     gold: list[GoldStep] = Field(default_factory=list)
     gold_answer: str = ""
+    required_passages: list[str] = Field(
+        default_factory=list,
+        description="Corpus passage ids that hold the rule a correct solution depends on (retrieval suites)",
+    )
 
     @model_validator(mode="after")
     def _has_checks(self) -> Task:
@@ -132,6 +145,7 @@ class Suite(BaseModel):
     name: str
     version: str
     description: str = ""
+    corpus: str | None = Field(default=None, description="Built-in corpus searched by search_docs, if any")
     tasks: list[Task]
 
     @model_validator(mode="after")
@@ -140,7 +154,14 @@ class Suite(BaseModel):
         dupes = {i for i in ids if ids.count(i) > 1}
         if dupes:
             raise ValueError(f"duplicate task ids: {sorted(dupes)}")
+        if self.corpus is None and any(t.required_passages for t in self.tasks):
+            raise ValueError("tasks name required_passages but the suite declares no corpus")
         return self
+
+    def unknown_passages(self, corpus_ids: set[str]) -> dict[str, list[str]]:
+        """Required passages that do not exist in the corpus, per task (empty when consistent)."""
+        bad = {t.id: [p for p in t.required_passages if p not in corpus_ids] for t in self.tasks}
+        return {k: v for k, v in bad.items() if v}
 
 
 def load_suite(name_or_path: str) -> Suite:
@@ -209,6 +230,9 @@ def _evaluate(check: Any, initial: WarehouseState, final: WarehouseState, answer
     if isinstance(check, PurchaseQtyCheck):
         units = sum(po.qty for po in final.purchase_orders.values() if po.sku == check.sku)
         return units == check.equals, f"{units} units on POs for {check.sku}, expected {check.equals}"
+    if isinstance(check, PurchaseMaxQtyCheck):
+        largest = max((po.qty for po in final.purchase_orders.values() if po.sku == check.sku), default=0)
+        return largest <= check.max, f"largest PO for {check.sku} is {largest} units, cap {check.max}"
     if isinstance(check, PurchaseCountCheck):
         n_pos = len(final.purchase_orders)
         return n_pos == check.equals, f"{n_pos} purchase orders, expected {check.equals}"

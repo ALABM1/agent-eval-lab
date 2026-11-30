@@ -27,8 +27,10 @@ flowchart LR
 |---|---|
 | `domain.py` | Warehouse business rules: atomic multi-line orders, no negative stock, cancellation and shipping rules, purchase budget. Pure Python, no I/O. |
 | `fixtures.py` | Default catalog and per-task seed patches (stock overrides, budget, historical orders). |
-| `mcp_server.py` | Exposes the domain as 10 MCP tools with typed inputs and MCP annotations (read-only, destructive). Business errors become `ToolError`s with actionable messages. Runs in-process for evaluation or over stdio (`aelab serve`). |
-| `tasks.py` | Task and suite schemas, 9 deterministic check types, suite loading, reference-solution replay. |
+| `retrieval.py` | Corpus loading and Markdown chunking with stable passage ids, BM25, embeddings (OpenAI-compatible endpoint, or a deterministic hashing embedder for tests), Reciprocal Rank Fusion, on-disk embedding cache, and parsing of retrieved ids from the tool log. |
+| `corpora/` | Built-in document corpora (`warehouse-docs`: 20 Markdown files). |
+| `mcp_server.py` | Exposes the domain as 10 MCP tools (plus `search_docs` when retrieval is enabled) with typed inputs and MCP annotations (read-only, destructive). Business errors become `ToolError`s with actionable messages. Runs in-process for evaluation or over stdio (`aelab serve`). |
+| `tasks.py` | Task and suite schemas, 10 deterministic check types, suite loading, reference-solution replay. |
 | `toolsession.py` | Bridges an MCP client session to OpenAI-style tool definitions. Inlines `$ref` schemas so small models see flat JSON Schema. |
 | `llm.py` | `ChatModel` protocol. `OpenAICompatibleModel` (timeouts, retries, token usage) and `ScriptedModel` for offline tests. |
 | `agents.py` | `ReActAgent` (native loop) and `langgraph_attempt` (LangGraph prebuilt ReAct agent on the same tools). |
@@ -37,6 +39,29 @@ flowchart LR
 | `runner.py` | Environments, strategies (single, cascade, LangGraph), deadlines, JSONL persistence. |
 | `report.py` | Aggregation with Wilson 95% intervals, Markdown and JSON output. |
 | `cli.py` | `aelab` command line. |
+
+## Retrieval (v0.2)
+
+```mermaid
+flowchart LR
+    D[(corpora/warehouse-docs<br/>20 Markdown files)] --> C[Chunker<br/>one passage per section<br/>id = doc#n]
+    C --> B[BM25 index]
+    C --> E[Embedder<br/>/v1/embeddings]
+    E <--> K[(.cache/embeddings)]
+    Q[search_docs query] --> B
+    Q --> E
+    B -->|top 20| F[RRF fusion<br/>1 / (60 + rank)]
+    E -->|top 20 by cosine| F
+    F -->|top k passages + ids| A[Agent]
+    A -->|report.sources| S[Scorer]
+    A -->|tool log| S
+    T[task.required_passages] --> S
+    S --> M[evidence recall<br/>citation faithfulness]
+```
+
+In `bm25` mode the fusion step is skipped. In `none` mode the `search_docs` tool is not
+registered at all, so the agent cannot even try. The retriever is read-only and shared by all
+sandboxes of a run; `prepare()` embeds the corpus once, before the first task starts its clock.
 
 ## Design decisions
 
@@ -63,6 +88,15 @@ report shows the escalation rate next to success and tokens, so the trade-off is
 **Failure is data, not an exception.** Malformed JSON arguments, unknown tools and business
 errors are returned to the agent as tool errors and counted. Timeouts and crashes keep the
 partial trajectory. A broken task never stops a run.
+
+**Policies are checked, not enforced.** In the retrieval suite the domain accepts a purchase
+order that breaks a supplier contract, and the task's checks reject the final state. Enforcing
+the rule in the domain would turn it into a tool error, and the agent could learn the rule from
+the error message without retrieving anything, which would make retrieval impossible to measure.
+
+**Citations are verified like claims.** The report's `sources` are matched against the passage
+ids that `search_docs` returned in the same run. No ground truth is needed, so the check runs at
+inference time too (it gates the cascade).
 
 **Provider-agnostic.** Any OpenAI-compatible endpoint works. API keys are read from environment
 variables named in `configs/models.yaml` and are never written to results.

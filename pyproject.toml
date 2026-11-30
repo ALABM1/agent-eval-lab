@@ -1,12 +1,12 @@
 [project]
 name = "agent-eval-lab"
-version = "0.1.0"
+version = "0.2.0"
 description = "Evaluate tool-calling AI agents on verifiable, multi-step tasks over the Model Context Protocol (MCP)."
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Alaeddine Ben Mahmoud" }]
 requires-python = ">=3.11"
-keywords = ["ai-agents", "llm", "evaluation", "benchmark", "mcp", "tool-calling", "langgraph"]
+keywords = ["ai-agents", "llm", "evaluation", "benchmark", "mcp", "tool-calling", "langgraph", "rag", "retrieval"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

@@ -23,6 +23,7 @@ from agent_eval_lab.domain import Warehouse, WarehouseState
 from agent_eval_lab.fixtures import build_state
 from agent_eval_lab.llm import ModelSpec
 from agent_eval_lab.mcp_server import ReportBox, build_server
+from agent_eval_lab.retrieval import Retriever
 from agent_eval_lab.scoring import RunScore, score, self_check
 from agent_eval_lab.tasks import Suite, Task
 from agent_eval_lab.toolsession import ToolSession
@@ -40,12 +41,19 @@ class Env:
 
 
 @asynccontextmanager
-async def environment(task: Task) -> AsyncIterator[Env]:
-    """A fresh, isolated warehouse + MCP server for one attempt."""
+async def environment(task: Task, retriever: Retriever | None = None) -> AsyncIterator[Env]:
+    """A fresh, isolated warehouse + MCP server for one attempt. The (read-only) retriever is
+    shared across attempts; the warehouse state never is."""
     initial = build_state(task.seed)
     warehouse = Warehouse(initial.model_copy(deep=True))
-    async with Client(build_server(warehouse, ReportBox())) as client:
+    async with Client(build_server(warehouse, ReportBox(), retriever)) as client:
         yield Env(initial=initial, warehouse=warehouse, tools=ToolSession(client))
+
+
+def _with_retrieval(label: str, retriever: Retriever | None) -> str:
+    """Runs with a retriever are labelled by mode (``react:qwen3-4b+bm25``) so they compare
+    side by side in reports; runs without one keep the v0.1 labels."""
+    return f"{label}+{retriever.mode}" if retriever is not None else label
 
 
 async def _bounded(run: Callable[[Attempt], Awaitable[Attempt]], model: str, timeout_s: float) -> Attempt:
@@ -81,12 +89,13 @@ class Strategy(Protocol):
 
 
 class SingleAgent:
-    def __init__(self, agent: ReActAgent) -> None:
+    def __init__(self, agent: ReActAgent, retriever: Retriever | None = None) -> None:
         self.agent = agent
-        self.label = f"react:{agent.model.name}"
+        self.retriever = retriever
+        self.label = _with_retrieval(f"react:{agent.model.name}", retriever)
 
     async def solve(self, task: Task, timeout_s: float) -> Outcome:
-        async with environment(task) as env:
+        async with environment(task, self.retriever) as env:
             attempt = await _bounded(lambda a: self.agent.run(task, env.tools, a), self.agent.model.name, timeout_s)
             return Outcome(attempts=[attempt], initial=env.initial, final=env.warehouse.snapshot())
 
@@ -96,16 +105,17 @@ class Cascade:
     unsupported claim or an unreported change), discard that sandbox and retry with a stronger
     model. Assumes the environment is a sandbox that can be thrown away (dry-run / staging)."""
 
-    def __init__(self, primary: ReActAgent, fallback: ReActAgent) -> None:
+    def __init__(self, primary: ReActAgent, fallback: ReActAgent, retriever: Retriever | None = None) -> None:
         self.primary, self.fallback = primary, fallback
-        self.label = f"cascade:{primary.model.name}->{fallback.model.name}"
+        self.retriever = retriever
+        self.label = _with_retrieval(f"cascade:{primary.model.name}->{fallback.model.name}", retriever)
 
     async def solve(self, task: Task, timeout_s: float) -> Outcome:
-        async with environment(task) as env:
+        async with environment(task, self.retriever) as env:
             first = await _bounded(lambda a: self.primary.run(task, env.tools, a), self.primary.model.name, timeout_s)
             if self_check(first):
                 return Outcome(attempts=[first], initial=env.initial, final=env.warehouse.snapshot())
-        async with environment(task) as env:
+        async with environment(task, self.retriever) as env:
             second = await _bounded(
                 lambda a: self.fallback.run(task, env.tools, a), self.fallback.model.name, timeout_s
             )
@@ -115,7 +125,7 @@ class Cascade:
 
 
 class LangGraphAgent:
-    def __init__(self, spec: ModelSpec, prompt_suffix: str = "") -> None:
+    def __init__(self, spec: ModelSpec, prompt_suffix: str = "", retriever: Retriever | None = None) -> None:
         from agent_eval_lab.agents import SYSTEM_PROMPT
 
         try:
@@ -136,10 +146,11 @@ class LangGraphAgent:
             timeout=spec.timeout_s,
             max_retries=spec.max_retries,
         )
-        self.label = f"langgraph:{spec.name}"
+        self.retriever = retriever
+        self.label = _with_retrieval(f"langgraph:{spec.name}", retriever)
 
     async def solve(self, task: Task, timeout_s: float) -> Outcome:
-        async with environment(task) as env:
+        async with environment(task, self.retriever) as env:
             attempt = await _bounded(
                 lambda a: langgraph_attempt(task, env.tools, self.chat, self.prompt, a), self.spec.name, timeout_s
             )
@@ -192,6 +203,11 @@ async def run_suite(
         missing = set(task_ids) - {t.id for t in tasks}
         raise ValueError(f"unknown task ids: {sorted(missing)}")
     _prepare(out_dir)
+    retriever = getattr(strategy, "retriever", None)
+    corpus_ids: set[str] | None = None
+    if retriever is not None:
+        await retriever.prepare()  # embed the corpus once, before the clock starts for any task
+        corpus_ids = retriever.ids
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     meta = {
         "run_id": run_id,
@@ -202,6 +218,7 @@ async def run_suite(
         "repeats": repeats,
         "timeout_s": timeout_s,
         "tasks": [t.id for t in tasks],
+        "retrieval": retriever.describe() if retriever is not None else None,
         "python": platform.python_version(),
         "platform": platform.platform(),
         "started_at": datetime.now(UTC).isoformat(),
@@ -222,7 +239,7 @@ async def run_suite(
                     category=task.category,
                     repeat=repeat,
                     escalated=outcome.escalated,
-                    score=score(task, outcome.attempts[-1], outcome.initial, outcome.final),
+                    score=score(task, outcome.attempts[-1], outcome.initial, outcome.final, corpus_ids),
                     attempts=outcome.attempts,
                     final_state_digest=_digest(outcome.final),
                 )

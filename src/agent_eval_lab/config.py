@@ -8,6 +8,7 @@ import yaml
 from pydantic import BaseModel, Field
 
 from agent_eval_lab.llm import ModelSpec
+from agent_eval_lab.retrieval import EmbeddingSpec
 
 
 class ModelEntry(ModelSpec):
@@ -16,6 +17,7 @@ class ModelEntry(ModelSpec):
 
 class Registry(BaseModel):
     models: list[ModelEntry]
+    embedding: EmbeddingSpec | None = Field(default=None, description="Embedding endpoint for hybrid retrieval")
 
     def get(self, name: str) -> ModelEntry:
         for m in self.models:

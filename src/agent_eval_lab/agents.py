@@ -25,6 +25,12 @@ Rules:
 - When you are done, call submit_report exactly once. "answer" is your reply to the user. "claims" lists every state change you actually made, one per created order, cancelled order, shipped order or purchase order, with the exact customer, sku, qty or order_id. If you changed nothing, claims is an empty list.
 """
 
+DOCS_RULES = """
+Company documents:
+- Supplier contracts, shipping, cancellation and returns policies and customer notes are searchable with search_docs. Before purchasing, shipping, cancelling or answering a policy question, search them and follow what they say. Documents marked SUPERSEDED or ended do not apply.
+- In submit_report, list in "sources" the ids of the passages you relied on (for example "shipping-procedure#2"), exactly as search_docs returned them.
+"""
+
 REMINDER = "You have not called submit_report yet. If the task is done, call submit_report now with your answer and claims. Otherwise continue with the tools."
 
 RESULT_PREVIEW = 2000
@@ -49,9 +55,12 @@ def extract_text_report(text: str) -> dict[str, Any] | None:
     if isinstance(data, dict) and "report" in data and isinstance(data["report"], dict):
         data = data["report"]
     try:
-        return Report.model_validate(data).model_dump()
+        report = Report.model_validate(data).model_dump()
     except Exception:
         return None
+    if not report["sources"]:
+        del report["sources"]  # reports without citations keep the v0.1 shape
+    return report
 
 
 class ReActAgent:
@@ -74,8 +83,9 @@ class ReActAgent:
         attempt = attempt if attempt is not None else Attempt(model=self.model.name)
         started = time.perf_counter()
         tool_defs = await tools.openai_tools()
+        system = self.system_prompt + (DOCS_RULES if tools.has_tool("search_docs") else "")
         messages: list[dict[str, Any]] = [
-            {"role": "system", "content": self.system_prompt},
+            {"role": "system", "content": system},
             {"role": "user", "content": task.instruction.strip()},
         ]
         try:
@@ -206,6 +216,8 @@ async def langgraph_attempt(
         )
 
     lc_tools = [make_tool(t) for t in await tools.openai_tools()]
+    if tools.has_tool("search_docs"):
+        system_prompt += DOCS_RULES
     agent = _build_langgraph_agent(chat_model, lc_tools, system_prompt)
     try:
         state = await agent.ainvoke(

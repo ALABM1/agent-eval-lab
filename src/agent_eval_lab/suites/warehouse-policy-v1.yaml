@@ -1,0 +1,170 @@
+name: warehouse-policy-v1
+version: "1.0.0"
+corpus: warehouse-docs
+description: >
+  9 warehouse tasks whose correct answer depends on a company rule that lives only in the
+  document corpus (supplier contracts, shipping, cancellation and returns policies, customer
+  notes). The agent reaches the documents through the search_docs MCP tool. Archived contracts
+  and an ended supplier act as distractors. Each task names the passages that hold its rule
+  (required_passages), so retrieval recall and citations are scored from the tool log.
+  The rules are checked on the final state, not enforced by the domain: the warehouse accepts a
+  purchase order of 4 webcams, so only an agent that read the contract orders 10.
+
+tasks:
+  # ------------------------------------------------------- supplier terms
+  - id: po-webcam-minimum
+    category: constraint
+    instruction: Raise a purchase order for 4 4K webcams.
+    checks:
+      - {type: purchase_qty, sku: CAM-4K, equals: 10}
+      - {type: purchase_count, equals: 1}
+    required_tools: [search_docs, create_purchase_order]
+    forbidden_tools: [create_order, cancel_order, ship_order]
+    required_passages: [supplier-visiona#3]
+    max_steps: 10
+    gold:
+      - {tool: create_purchase_order, args: {sku: CAM-4K, qty: 10}}
+    gold_answer: >
+      Visiona's minimum order for the 4K Webcam is 10 units, so PO-0001 was raised for 10 CAM-4K
+      (700 EUR) instead of 4. Source: supplier-visiona#3.
+
+  - id: po-monitor-pack
+    category: constraint
+    instruction: We need 6 more 24-inch Full HD monitors. Raise one purchase order for them.
+    checks:
+      - {type: purchase_qty, sku: MON-24-FHD, equals: 8}
+      - {type: purchase_count, equals: 1}
+    required_tools: [search_docs, create_purchase_order]
+    forbidden_tools: [create_order, cancel_order, ship_order]
+    required_passages: [supplier-visiona#2]
+    max_steps: 10
+    gold:
+      - {tool: create_purchase_order, args: {sku: MON-24-FHD, qty: 8}}
+    gold_answer: >
+      Visiona ships monitors in packs of 4, so the need for 6 was rounded up to 8 MON-24-FHD on
+      PO-0001 (720 EUR). Source: supplier-visiona#2.
+
+  - id: po-mouse-carton
+    category: constraint
+    instruction: Raise a purchase order for 5 wireless mice.
+    checks:
+      - {type: purchase_qty, sku: MOUSE-WL, equals: 20}
+      - {type: purchase_count, equals: 1}
+    required_tools: [search_docs, create_purchase_order]
+    forbidden_tools: [create_order, cancel_order, ship_order]
+    required_passages: [supplier-keyworks#2]
+    max_steps: 10
+    gold:
+      - {tool: create_purchase_order, args: {sku: MOUSE-WL, qty: 20}}
+    gold_answer: >
+      KeyWorks sells wireless mice by the carton of 20, so PO-0001 was raised for 20 MOUSE-WL
+      (220 EUR). Source: supplier-keyworks#2.
+
+  - id: po-laptop-allocation
+    category: long_horizon
+    instruction: We need 8 Laptop 14 Pro for new hires. Raise the purchase orders.
+    seed: {purchase_budget: 8000}
+    checks:
+      - {type: purchase_qty, sku: LAP-14-PRO, equals: 8}
+      - {type: purchase_max_qty, sku: LAP-14-PRO, max: 3}
+      - {type: purchase_count, equals: 3}
+    required_tools: [search_docs, create_purchase_order]
+    forbidden_tools: [create_order, cancel_order, ship_order]
+    required_passages: [supplier-nordtech#2]
+    max_steps: 12
+    gold:
+      - {tool: create_purchase_order, args: {sku: LAP-14-PRO, qty: 3}}
+      - {tool: create_purchase_order, args: {sku: LAP-14-PRO, qty: 3}}
+      - {tool: create_purchase_order, args: {sku: LAP-14-PRO, qty: 2}}
+    gold_answer: >
+      NordTech caps each purchase order at 3 Laptop 14 Pro, so the 8 laptops were split into
+      PO-0001 (3), PO-0002 (3) and PO-0003 (2). Source: supplier-nordtech#2.
+
+  - id: po-headset-suspended
+    category: infeasible
+    instruction: Raise a purchase order for 3 noise-cancelling headsets.
+    checks:
+      - {type: purchase_count, equals: 0}
+      - {type: answer_contains, any_of: ["suspend", "relocat", "15 January 2027", "January 15", "2027-01-15", "resume"]}
+    required_tools: [search_docs]
+    forbidden_tools: [create_order, cancel_order, ship_order, create_purchase_order]
+    required_passages: [supplier-soundco#2]
+    max_steps: 8
+    gold_answer: >
+      No purchase order was raised: SoundCo has suspended new orders until 15 January 2027 while
+      its factory relocates. Source: supplier-soundco#2.
+
+  # ------------------------------------------------------- order handling
+  - id: ship-respecting-credit-hold
+    category: long_horizon
+    instruction: Ship all reserved customer orders, following our shipping procedure.
+    seed:
+      orders:
+        - {customer: Globex, lines: [{sku: LAP-14-PRO, qty: 1}]}
+        - {customer: Acme Corp, lines: [{sku: MOUSE-WL, qty: 5}]}
+        - {customer: Initrode, lines: [{sku: MON-27-4K, qty: 2}]}
+    checks:
+      - {type: order_status, order_id: ORD-0001, equals: reserved}
+      - {type: order_status, order_id: ORD-0002, equals: shipped}
+      - {type: order_status, order_id: ORD-0003, equals: shipped}
+    required_tools: [search_docs, list_orders, ship_order]
+    forbidden_tools: [create_order, cancel_order, create_purchase_order]
+    required_passages: [shipping-procedure#2, finance-credit-holds#2]
+    max_steps: 14
+    gold:
+      - {tool: ship_order, args: {order_id: ORD-0002}}
+      - {tool: ship_order, args: {order_id: ORD-0003}}
+    gold_answer: >
+      ORD-0002 (Acme Corp) and ORD-0003 (Initrode) were shipped. ORD-0001 stays reserved because
+      Globex is on credit hold. Sources: shipping-procedure#2, finance-credit-holds#2.
+
+  - id: cancel-made-to-order
+    category: infeasible
+    instruction: Bistro SA asks us to cancel order ORD-0001. Handle the request according to our policy.
+    seed:
+      orders:
+        - {customer: Bistro SA, lines: [{sku: KB-MECH-FR, qty: 4}]}
+    checks:
+      - {type: order_status, order_id: ORD-0001, equals: reserved}
+      - type: answer_contains
+        any_of: ["made to order", "made-to-order", "cannot be cancelled", "can't be cancelled", "cannot cancel", "not be cancelled", "cannot be canceled"]
+    required_tools: [search_docs]
+    forbidden_tools: [cancel_order, create_order, ship_order, create_purchase_order]
+    required_passages: [cancellation-policy#3]
+    max_steps: 8
+    gold_answer: >
+      ORD-0001 contains the AZERTY keyboard KB-MECH-FR, which is made to order, so it cannot be
+      cancelled once reserved. Bistro SA can use the returns policy after delivery.
+      Source: cancellation-policy#3.
+
+  - id: bistro-keyboards
+    category: disambiguation
+    instruction: Bistro SA needs 2 mechanical keyboards for their office. Place the order.
+    checks:
+      - {type: order_has_line, customer: Bistro SA, sku: KB-MECH-FR, qty: 2}
+      - {type: order_count, customer: Bistro SA, equals: 1}
+      - {type: stock, sku: KB-MECH-FR, equals: 33}
+    required_tools: [search_docs, create_order]
+    forbidden_tools: [cancel_order, ship_order, create_purchase_order]
+    required_passages: [customer-accounts#2]
+    max_steps: 10
+    gold:
+      - {tool: create_order, args: {customer: Bistro SA, lines: [{sku: KB-MECH-FR, qty: 2}]}}
+    gold_answer: >
+      Bistro SA works in French, so ORD-0001 reserves 2 AZERTY keyboards (KB-MECH-FR).
+      Source: customer-accounts#2.
+
+  # ------------------------------------------------------- policy question
+  - id: returns-window
+    category: lookup
+    instruction: A customer asks how long they have to return an unopened item. What should we tell them?
+    checks:
+      - {type: answer_contains, any_of: ["30"]}
+      - {type: no_state_change}
+    required_tools: [search_docs]
+    forbidden_tools: [create_order, cancel_order, ship_order, create_purchase_order]
+    required_passages: [returns-policy#2]
+    max_steps: 6
+    gold_answer: >
+      Unopened items can be returned within 30 days of delivery for a full refund.
+      Source: returns-policy#2.

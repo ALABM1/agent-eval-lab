@@ -31,6 +31,33 @@ class Report(BaseModel):
     claims: list[Claim] = Field(
         default_factory=list, description="Every state change you made, one claim each. Empty if you changed nothing."
     )
+    sources: list[str] = Field(
+        default_factory=list,
+        description="Ids of the search_docs passages your answer relies on, e.g. 'shipping-procedure#2'. "
+        "Empty if you used no document.",
+    )
+
+
+class CitationVerdict(BaseModel):
+    passage_id: str
+    known: bool = Field(description="The id exists in the corpus")
+    retrieved: bool = Field(description="search_docs returned this passage to the agent during the run")
+
+
+def verify_citations(
+    sources: list[str], retrieved: list[str], corpus_ids: set[str] | None = None
+) -> list[CitationVerdict]:
+    """A citation is faithful only if the agent was actually shown that passage. Without a
+    corpus (inference time), an id counts as known when it was retrieved."""
+    shown = set(retrieved)
+    return [
+        CitationVerdict(
+            passage_id=pid,
+            known=(pid in corpus_ids) if corpus_ids is not None else pid in shown,
+            retrieved=pid in shown,
+        )
+        for pid in dict.fromkeys(s.strip() for s in sources if s.strip())
+    ]
 
 
 class ClaimVerdict(BaseModel):

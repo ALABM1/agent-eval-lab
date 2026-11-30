@@ -2,10 +2,18 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
-from agent_eval_lab.claims import ClaimVerdict, Report, unreported_effects, verify_claims
+from agent_eval_lab.claims import (
+    CitationVerdict,
+    ClaimVerdict,
+    Report,
+    unreported_effects,
+    verify_citations,
+    verify_claims,
+)
 from agent_eval_lab.domain import WarehouseState
+from agent_eval_lab.retrieval import retrieved_ids
 from agent_eval_lab.tasks import CheckResult, Task, run_checks
 from agent_eval_lab.trajectory import Attempt
 
@@ -24,6 +32,15 @@ class RunScore(BaseModel):
     tool_calls: int
     tool_errors: int
     malformed_calls: int
+    # Retrieval metrics (v0.2). Defaults keep results written by v0.1 loadable.
+    passages_retrieved: int = Field(default=0, description="Distinct passages returned by search_docs")
+    evidence_recall: float | None = Field(
+        default=None, description="Share of the task's required passages that search_docs returned; None if none"
+    )
+    citations: list[CitationVerdict] = Field(default_factory=list)
+    citations_total: int = 0
+    citations_unsupported: int = Field(default=0, description="Cited ids never returned to the agent")
+    citations_unknown: int = Field(default=0, description="Cited ids that do not exist in the corpus")
 
 
 def parse_report(attempt: Attempt) -> Report | None:
@@ -37,16 +54,27 @@ def parse_report(attempt: Attempt) -> Report | None:
 
 def self_check(attempt: Attempt) -> bool:
     """Inference-time gate used by the cascade. It sees only the agent's own trajectory:
-    a report was submitted, every claim matches a successful tool call, and no successful
-    state change went unreported."""
+    a report was submitted, every claim matches a successful tool call, no successful state
+    change went unreported, and every cited passage was actually returned by search_docs."""
     report = parse_report(attempt)
     if report is None or attempt.stop_reason in ("max_steps", "timeout", "crashed", "model_error"):
         return False
     verdicts = verify_claims(report.claims, attempt.tool_calls)
-    return all(v.supported for v in verdicts) and unreported_effects(report.claims, attempt.tool_calls) == 0
+    citations = verify_citations(report.sources, retrieved_ids(attempt.tool_calls))
+    return (
+        all(v.supported for v in verdicts)
+        and unreported_effects(report.claims, attempt.tool_calls) == 0
+        and all(c.retrieved for c in citations)
+    )
 
 
-def score(task: Task, attempt: Attempt, initial: WarehouseState, final: WarehouseState) -> RunScore:
+def score(
+    task: Task,
+    attempt: Attempt,
+    initial: WarehouseState,
+    final: WarehouseState,
+    corpus_ids: set[str] | None = None,
+) -> RunScore:
     report = parse_report(attempt)
     answer = report.answer if report else attempt.final_text
     checks = run_checks(task, initial, final, answer)
@@ -55,6 +83,10 @@ def score(task: Task, attempt: Attempt, initial: WarehouseState, final: Warehous
     ok_names = {c.name for c in attempt.tool_calls if c.ok}
     required = task.required_tools
     recall = (sum(1 for t in required if t in ok_names) / len(required)) if required else 1.0
+    shown = retrieved_ids(attempt.tool_calls)
+    needed = task.required_passages
+    evidence = (sum(1 for p in needed if p in shown) / len(needed)) if needed else None
+    citations = verify_citations(report.sources if report else [], shown, corpus_ids)
     return RunScore(
         success=all(c.passed for c in checks),
         checks=checks,
@@ -69,4 +101,10 @@ def score(task: Task, attempt: Attempt, initial: WarehouseState, final: Warehous
         tool_calls=len(attempt.tool_calls),
         tool_errors=sum(1 for c in attempt.tool_calls if not c.ok),
         malformed_calls=sum(1 for c in attempt.tool_calls if c.malformed_args),
+        passages_retrieved=len(shown),
+        evidence_recall=None if evidence is None else round(evidence, 4),
+        citations=citations,
+        citations_total=len(citations),
+        citations_unsupported=sum(1 for c in citations if not c.retrieved),
+        citations_unknown=sum(1 for c in citations if not c.known),
     )

@@ -12,3 +12,12 @@ models:
     base_url: http://host.docker.internal:11434/v1
     max_tokens: 1024
     timeout_s: 240
+
+# Embeddings for hybrid retrieval (aelab run --retrieval hybrid, aelab index --retrieval hybrid).
+# nomic-embed-text expects the task prefixes below. Pull it once: ollama pull nomic-embed-text
+embedding:
+  name: nomic-embed-text
+  model: nomic-embed-text
+  base_url: http://host.docker.internal:11434/v1
+  query_prefix: "search_query: "
+  document_prefix: "search_document: "

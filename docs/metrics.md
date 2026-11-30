@@ -17,6 +17,24 @@ All metrics are computed per run (one task, one repeat) and aggregated per strat
 | **Escalated** | Cascade only: runs where the fallback model was used. | Cost side of routing. |
 | **Steps, tokens, latency** | Model turns, prompt + completion tokens, and wall time, summed over attempts. | Cost and speed. |
 
+## Retrieval metrics (suites with a corpus)
+
+Computed only for runs of a suite that declares a `corpus` and `required_passages`. Ids returned
+by `search_docs` are read from the tool log, which lists them first so that truncation never
+hides them.
+
+| Metric | Definition | Why it matters |
+|---|---|---|
+| **Searched docs** | Share of runs where at least one successful `search_docs` call returned passages. | Does the agent look things up before acting? |
+| **Evidence recall** | Share of the task's `required_passages` returned by `search_docs` during the run, averaged over runs. | Separates "did not find the rule" from "found it and ignored it". A failure with recall 100% is a reasoning failure, not a retrieval one. |
+| **Cited sources** | Share of runs whose report lists at least one passage id in `sources`. | Grounded answers can be audited. |
+| **Unsupported citations** | Cited ids that `search_docs` never returned to the agent, divided by all citations. | Citing a passage the agent did not read is a fabricated source, even when the id exists. |
+| **Unknown citations** | Cited ids that do not exist in the corpus, divided by all citations. | Invented references. |
+
+`aelab index --suite <suite>` measures retrieval alone, with each task instruction as the query
+and no agent: recall@k of the required passages. It bounds what a single literal query can find,
+and shows how much the agent's own query writing matters.
+
 ## Reading the numbers
 
 - Treat success differences smaller than the overlap of the intervals as inconclusive. Use

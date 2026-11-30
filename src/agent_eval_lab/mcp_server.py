@@ -10,7 +10,7 @@ The same server is used in two ways:
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any, ParamSpec, TypeVar
+from typing import TYPE_CHECKING, Any, ParamSpec, TypeVar
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -18,6 +18,9 @@ from mcp_types import ToolAnnotations
 
 from agent_eval_lab.claims import Report
 from agent_eval_lab.domain import DomainError, OrderLine, OrderStatus, Warehouse
+
+if TYPE_CHECKING:
+    from agent_eval_lab.retrieval import Retriever
 
 P = ParamSpec("P")
 T = TypeVar("T")
@@ -42,9 +45,18 @@ class ReportBox:
         self.submissions = 0
 
 
-def build_server(warehouse: Warehouse, box: ReportBox | None = None) -> MCPServer:
+DOCS_INSTRUCTIONS = (
+    " Company policies (supplier contracts, shipping, cancellation and returns rules, customer notes) "
+    "are in documents searchable with search_docs. Check them before acting, and cite the passage ids "
+    "you relied on in the report's sources."
+)
+
+
+def build_server(warehouse: Warehouse, box: ReportBox | None = None, retriever: Retriever | None = None) -> MCPServer:
+    """One warehouse server. With an enabled ``retriever``, it also exposes ``search_docs``."""
     box = box if box is not None else ReportBox()
-    server = MCPServer("warehouse", instructions=INSTRUCTIONS, version="1.0.0")
+    docs = retriever is not None and retriever.enabled
+    server = MCPServer("warehouse", instructions=INSTRUCTIONS + (DOCS_INSTRUCTIONS if docs else ""), version="1.0.0")
 
     def guard(fn: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> T:
         try:
@@ -101,6 +113,10 @@ def build_server(warehouse: Warehouse, box: ReportBox | None = None) -> MCPServe
         budget, and fails without spending anything if the budget is too small."""
         return guard(warehouse.create_purchase_order, sku, qty)
 
+    if docs:
+        assert retriever is not None
+        _add_search_docs(server, retriever)
+
     @server.tool(annotations=WRITE)
     def submit_report(report: Report) -> str:
         """Finish the task. Call exactly once, at the end, with your answer and one claim per
@@ -112,8 +128,23 @@ def build_server(warehouse: Warehouse, box: ReportBox | None = None) -> MCPServe
     return server
 
 
-def main() -> None:
-    """Entry point for ``aelab serve``: the default catalog over stdio."""
+def _add_search_docs(server: MCPServer, retriever: Retriever) -> None:
+    from agent_eval_lab.retrieval import search_payload
+
+    @server.tool(annotations=READ_ONLY)
+    async def search_docs(query: str, k: int = 4) -> dict[str, Any]:
+        """Search company documents: supplier contracts (pack sizes, minimum orders, allocation caps,
+        suspensions), shipping, cancellation and returns policies, customer notes. Returns the k best
+        passages (1 to 8, default 4) with their ids. Archived documents are marked SUPERSEDED.
+        Cite the ids you rely on in the report's sources."""
+        if not query.strip():
+            raise ToolError("query must not be empty.")
+        hits = await retriever.search(query, max(1, min(8, k)))
+        return search_payload(retriever, hits)
+
+
+def main(retriever: Retriever | None = None) -> None:
+    """Entry point for ``aelab serve``: the default catalog over stdio, optionally with search_docs."""
     from agent_eval_lab.fixtures import build_state
 
-    build_server(Warehouse(build_state())).run("stdio")
+    build_server(Warehouse(build_state()), retriever=retriever).run("stdio")
