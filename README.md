@@ -81,7 +81,17 @@ Hybrid mode embeds passages through any OpenAI-compatible `/v1/embeddings` endpo
 - **Evidence recall**: share of the task's `required_passages` that `search_docs` actually returned during the run.
 - **Citation faithfulness**: the report has a `sources` field. A cited id is *unsupported* if `search_docs` never showed it to the agent, and *unknown* if it does not exist in the corpus. The cascade's self-check also rejects unsupported citations.
 
-**Retrieval alone, no agent.** `aelab index --suite warehouse-policy-v1` runs each task instruction as a query and reports recall@4 of the required passages. With BM25 it is 72% (mean over the 9 tasks): plain instructions like "Raise a purchase order for 4 4K webcams" do not name the rule, so the agent has to write better queries than the user's request. Agent results with each mode: pending (`bash scripts/run_rag_benchmark.sh`, then `results/rag/README.md`).
+**Retrieval alone, no agent.** `aelab index --suite warehouse-policy-v1` runs each task instruction as a query and reports recall@4 of the required passages. With BM25 it is 72% (mean over the 9 tasks): plain instructions like "Raise a purchase order for 4 4K webcams" do not name the rule, so the agent has to write better queries than the user's request. With hybrid search (BM25 + `nomic-embed-text`, RRF) it is 94%.
+
+**Agent results, llama3.2-3b, one run per task** (`bash scripts/run_rag_benchmark.sh 1 llama3.2-3b`, full tables in [results/rag/README.md](results/rag/README.md)):
+
+| Mode | Success (95% CI) | Searched the documents | Evidence recall | Tool errors |
+|---|---:|---:|---:|---:|
+| none (no `search_docs` tool) | 0% (0%-30%) | 0% | 0% | 43% |
+| bm25 | 22% (6%-55%) | 22% | 22% | 44% |
+| hybrid | 22% (6%-55%) | 22% | 22% | 46% |
+
+The result is not about retrieval quality. The agent called `search_docs` in only 2 of 9 tasks in either mode, so BM25 and hybrid behave identically and the 94% recall of hybrid search never comes into play. Searching the documents helped on `returns-window` (a 30-day rule it cannot guess), but not on the purchase-order tasks, where the agent raised an order straight away and broke the supplier minimum or the carton multiple. One of the two passes (`bistro-keyboards`) happened without any search, so it does not show an effect of retrieval. With 9 tasks and one run each, the intervals overlap and none of these differences is significant. The measured bottleneck is that a 3B model does not decide to look for a rule before acting. qwen3-4b is left out of the table: it scored 0% with and without documents because it writes its reasoning as text instead of calling tools (see "What the failures show"), and its hybrid run was interrupted by a full disk. Its raw runs are in `results/rag/qwen3-4b-none` and `qwen3-4b-bm25`.
 
 ## Quick start
 
