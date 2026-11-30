@@ -93,6 +93,26 @@ Hybrid mode embeds passages through any OpenAI-compatible `/v1/embeddings` endpo
 
 The result is not about retrieval quality. The agent called `search_docs` in only 2 of 9 tasks in either mode, so BM25 and hybrid behave identically and the 94% recall of hybrid search never comes into play. Searching the documents helped on `returns-window` (a 30-day rule it cannot guess), but not on the purchase-order tasks, where the agent raised an order straight away and broke the supplier minimum or the carton multiple. One of the two passes (`bistro-keyboards`) happened without any search, so it does not show an effect of retrieval. With 9 tasks and one run each, the intervals overlap and none of these differences is significant. The measured bottleneck is that a 3B model does not decide to look for a rule before acting. qwen3-4b is left out of the table: it scored 0% with and without documents because it writes its reasoning as text instead of calling tools (see "What the failures show"), and its hybrid run was interrupted by a full disk. Its raw runs are in `results/rag/qwen3-4b-none` and `qwen3-4b-bm25`.
 
+**Follow-up: does telling the agent to search first help?** Same model, same tasks, one extra line in the system prompt asking it to call `search_docs` before any action and to cite the passages it used ([configs/experiments/models-searchfirst.yaml](configs/experiments/models-searchfirst.yaml)):
+
+| Mode | Searched the documents | Evidence recall | Success (95% CI) |
+|---|---:|---:|---:|
+| bm25, no instruction | 22% | 22% | 22% (6%-55%) |
+| bm25, search-first instruction | 33% | 28% | 11% (2%-44%) |
+| hybrid, search-first instruction | 33% | 28% | 11% (2%-44%) |
+
+The instruction moved the search rate from 2 to 3 tasks out of 9 and the agent still ignored it on all five purchase-order tasks. It also cited no passage at all, although the instruction asked for it. Success did not improve, and the drop from 22% to 11% is within noise. For a 3B model, a prompt instruction is not a reliable way to make an agent consult its sources. The next experiment is structural: force a retrieval call before the first action, or compare a fixed retrieve-then-act pipeline with free tool choice. Raw runs: `results/rag/llama3.2-3b-searchfirst-*`.
+
+**A larger local model: qwen2.5-7b.** The same three modes with qwen2.5:7b, which Ollama splits between the 4 GB GPU and the CPU (`ollama/Modelfile.qwen2.5-7b-8k`):
+
+| Mode | Success (95% CI) | Valid report | Searched the documents | Confident failures | Tool errors |
+|---|---:|---:|---:|---:|---:|
+| none | 22% (6%-55%) | 67% | 0% | 56% | 23% |
+| bm25 | 22% (6%-55%) | 100% | 22% | 78% | 9% |
+| hybrid | 22% (6%-55%) | 100% | 22% | 78% | 10% |
+
+Going from 3B to 7B improved the tool use (tool errors fell from about 45% to 9-10% with documents and to 23% without, and every run in the retrieval modes now ends with a valid report), but not the task. Success is the same 2 of 9 in every mode, and the 7B model searched the documents in 2 tasks only, as the 3B one did. It also did what the 3B model could not do on form: it reported success on 7 of 9 tasks in the retrieval modes while the final state was wrong (78% confident failures). On `po-mouse-carton` it called `search_docs` and then ordered 5 mice anyway, where the carton rule requires 20. The two passes are `bistro-keyboards` and `returns-window`, and `returns-window` also passes with no documents, so the model guesses the 30-day answer. So the gap between 3B and 7B is in reliability of tool use and reporting, and the gap that remains is in applying a rule that was retrieved. Raw runs: `results/rag/qwen2.5-7b-*`.
+
 ## Quick start
 
 ```bash
