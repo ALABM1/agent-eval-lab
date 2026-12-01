@@ -1,0 +1,3807 @@
+[
+  {
+    "config": "bm25",
+    "k": 4,
+    "queries": 27,
+    "recall": 0.6296296296296297,
+    "precision": 0.16666666666666666,
+    "hit_rate": 0.6666666666666666,
+    "mrr": 0.42592592592592593,
+    "ndcg": 0.4734177267409756,
+    "by_style": {
+      "agent": 0.9444444444444444,
+      "instruction": 0.7222222222222222,
+      "paraphrase": 0.2222222222222222
+    },
+    "mean_latency_ms": 0.07547777774427097,
+    "per_query": [
+      {
+        "query_id": "webcam-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-visiona#3",
+          "supplier-visiona#2",
+          "product-audio-video#2",
+          "supplier-porthub#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "webcam-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-audio-video#2",
+          "supplier-visiona#3",
+          "supplier-visiona#1",
+          "supplier-visiona-2025-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "webcam-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "purchasing-policy#3",
+          "it-security#2",
+          "customer-accounts#6",
+          "customer-accounts#4"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "monitor-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-displays#2",
+          "supplier-visiona#1",
+          "purchasing-policy#4",
+          "supplier-visiona-2025-archived#2"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "monitor-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-displays#2",
+          "supplier-visiona#2",
+          "supplier-visiona#1",
+          "product-displays#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "monitor-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "purchasing-policy#4",
+          "supplier-visiona#5",
+          "supplier-keyworks#3",
+          "purchasing-policy#3"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "mouse-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "purchasing-policy#4",
+          "supplier-keyworks#3",
+          "supplier-keyworks#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-accessories#2",
+          "supplier-keyworks#2",
+          "supplier-keyworks#1",
+          "supplier-lumina-ended#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "mouse-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#6",
+          "customer-accounts#4",
+          "supplier-keyworks#2",
+          "supplier-keyworks#5"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "laptop-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-nordtech#2",
+          "supplier-nordtech#1",
+          "product-laptops#1",
+          "customer-accounts#5"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-nordtech#1",
+          "product-laptops#1",
+          "supplier-nordtech#2",
+          "product-laptops#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "laptop-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "purchasing-policy#4",
+          "purchasing-policy#5",
+          "supplier-porthub#2",
+          "supplier-visiona#5"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "headset-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-audio-video#1",
+          "supplier-soundco#1",
+          "supplier-soundco#2",
+          "purchasing-policy#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "headset-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-soundco#1",
+          "product-audio-video#1",
+          "returns-policy#3",
+          "supplier-soundco#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      {
+        "query_id": "headset-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#6",
+          "customer-accounts#4",
+          "product-audio-video#2",
+          "product-audio-video#1"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "ship-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "shipping-procedure#1",
+          "shipping-procedure#3",
+          "shipping-procedure#4",
+          "shipping-procedure#2"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.2640681225725909
+      },
+      {
+        "query_id": "ship-agent",
+        "style": "agent",
+        "retrieved": [
+          "shipping-procedure#3",
+          "shipping-procedure#1",
+          "shipping-procedure#4",
+          "shipping-procedure#2"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.2640681225725909
+      },
+      {
+        "query_id": "ship-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-lumina-ended#2",
+          "customer-accounts#1",
+          "it-security#1",
+          "finance-credit-holds#1"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "cancellation-policy#1",
+          "customer-accounts#2",
+          "cancellation-policy#2",
+          "supplier-visiona#3"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-agent",
+        "style": "agent",
+        "retrieved": [
+          "cancellation-policy#1",
+          "cancellation-policy#4",
+          "cancellation-policy#2",
+          "cancellation-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      {
+        "query_id": "cancel-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-keyworks#4",
+          "shipping-procedure#3",
+          "cancellation-policy#2",
+          "cancellation-policy#4"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "bistro-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#1",
+          "product-accessories#1",
+          "supplier-keyworks#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-agent",
+        "style": "agent",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#1",
+          "supplier-keyworks#3",
+          "product-accessories#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#2",
+          "product-accessories#1",
+          "supplier-keyworks#4",
+          "cancellation-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "cancellation-policy#4",
+          "cancellation-policy#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-agent",
+        "style": "agent",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "returns-policy#4",
+          "cancellation-policy#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "purchasing-policy#5",
+          "purchasing-policy#4",
+          "supplier-visiona#2",
+          "warehouse-operations#4"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      }
+    ]
+  },
+  {
+    "config": "bm25-plain",
+    "k": 4,
+    "queries": 27,
+    "recall": 0.5555555555555556,
+    "precision": 0.14814814814814814,
+    "hit_rate": 0.5925925925925926,
+    "mrr": 0.48456790123456794,
+    "ndcg": 0.4886124468598632,
+    "by_style": {
+      "agent": 0.8333333333333334,
+      "instruction": 0.6111111111111112,
+      "paraphrase": 0.2222222222222222
+    },
+    "mean_latency_ms": 0.11932592592192695,
+    "per_query": [
+      {
+        "query_id": "webcam-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-visiona#2",
+          "supplier-visiona#3",
+          "product-audio-video#2",
+          "supplier-porthub#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "webcam-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-visiona#3",
+          "supplier-visiona#1",
+          "product-audio-video#2",
+          "supplier-visiona#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "webcam-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "purchasing-policy#3",
+          "it-security#2",
+          "customer-accounts#6",
+          "customer-accounts#4"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "monitor-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-displays#2",
+          "supplier-visiona#1",
+          "supplier-visiona-2025-archived#2",
+          "purchasing-policy#4"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "monitor-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-visiona#2",
+          "supplier-visiona#1",
+          "product-displays#2",
+          "supplier-visiona-2025-archived#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "monitor-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-visiona#5",
+          "purchasing-policy#4",
+          "purchasing-policy#3",
+          "supplier-keyworks#2"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "mouse-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "supplier-keyworks#5",
+          "purchasing-policy#4",
+          "supplier-keyworks#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "supplier-keyworks#1",
+          "product-accessories#2",
+          "product-audio-video#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#6",
+          "customer-accounts#4",
+          "supplier-keyworks#5",
+          "supplier-keyworks#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      {
+        "query_id": "laptop-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-nordtech#2",
+          "supplier-nordtech#1",
+          "customer-accounts#5",
+          "supplier-soundco#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-nordtech#1",
+          "supplier-nordtech#2",
+          "product-laptops#2",
+          "supplier-nordtech#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "laptop-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "purchasing-policy#4",
+          "purchasing-policy#5",
+          "supplier-porthub#2",
+          "supplier-visiona#5"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "headset-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-soundco#1",
+          "product-audio-video#1",
+          "supplier-porthub#2",
+          "purchasing-policy#4"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "headset-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-soundco#1",
+          "returns-policy#3",
+          "supplier-soundco#2",
+          "product-audio-video#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "headset-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#6",
+          "customer-accounts#4"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "ship-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "shipping-procedure#1",
+          "shipping-procedure#2",
+          "shipping-procedure#3",
+          "shipping-procedure#4"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.38685280723454163
+      },
+      {
+        "query_id": "ship-agent",
+        "style": "agent",
+        "retrieved": [
+          "shipping-procedure#2",
+          "shipping-procedure#3",
+          "shipping-procedure#1",
+          "shipping-procedure#4"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 0.6131471927654584
+      },
+      {
+        "query_id": "ship-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-lumina-ended#2",
+          "cancellation-policy#1",
+          "shipping-procedure#1",
+          "cancellation-policy#2"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "cancellation-policy#1",
+          "customer-accounts#2",
+          "cancellation-policy#2",
+          "purchasing-policy#1"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-keyworks#4",
+          "purchasing-policy#1",
+          "cancellation-policy#4",
+          "returns-policy#1"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-keyworks#4",
+          "shipping-procedure#3",
+          "shipping-procedure#4",
+          "customer-accounts#3"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "bistro-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#1",
+          "supplier-keyworks#3",
+          "finance-credit-holds#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-agent",
+        "style": "agent",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#1",
+          "supplier-keyworks#5",
+          "product-accessories#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#2",
+          "product-accessories#1",
+          "supplier-keyworks#4",
+          "supplier-keyworks#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "returns-policy#2",
+          "cancellation-policy#4",
+          "cancellation-policy#1",
+          "returns-policy-2024-archived#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-agent",
+        "style": "agent",
+        "retrieved": [
+          "returns-policy#2",
+          "cancellation-policy#4",
+          "returns-policy-2024-archived#2",
+          "returns-policy-2024-archived#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "purchasing-policy#5",
+          "purchasing-policy#4",
+          "supplier-visiona#2",
+          "supplier-visiona#4"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      }
+    ]
+  },
+  {
+    "config": "dense",
+    "k": 4,
+    "queries": 27,
+    "recall": 0.9259259259259259,
+    "precision": 0.24074074074074073,
+    "hit_rate": 0.9629629629629629,
+    "mrr": 0.7438271604938271,
+    "ndcg": 0.7868293083202711,
+    "by_style": {
+      "agent": 0.9444444444444444,
+      "instruction": 0.9444444444444444,
+      "paraphrase": 0.8888888888888888
+    },
+    "mean_latency_ms": 2.7405592592189083,
+    "per_query": [
+      {
+        "query_id": "webcam-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-visiona#3",
+          "supplier-visiona-2025-archived#3",
+          "product-audio-video#2",
+          "supplier-lumina-ended#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "webcam-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-visiona#3",
+          "product-audio-video#2",
+          "supplier-visiona-2025-archived#3",
+          "supplier-lumina-ended#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "webcam-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-visiona#3",
+          "supplier-visiona-2025-archived#3",
+          "supplier-visiona-2025-archived#2",
+          "supplier-visiona#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "monitor-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-displays#2",
+          "supplier-visiona#2",
+          "supplier-visiona-2025-archived#2",
+          "supplier-visiona#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "monitor-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-visiona#2",
+          "product-displays#2",
+          "supplier-visiona-2025-archived#4",
+          "supplier-visiona-2025-archived#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "monitor-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-visiona#2",
+          "supplier-keyworks#3",
+          "warehouse-operations#3",
+          "supplier-visiona-2025-archived#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "product-accessories#2",
+          "purchasing-policy#4",
+          "supplier-visiona-2025-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-accessories#2",
+          "supplier-keyworks#2",
+          "supplier-keyworks#1",
+          "supplier-keyworks#5"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "mouse-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "supplier-keyworks#1",
+          "supplier-keyworks#5",
+          "product-accessories#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-nordtech#2",
+          "product-laptops#1",
+          "product-laptops#2",
+          "supplier-nordtech#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-laptops#1",
+          "supplier-nordtech#2",
+          "supplier-nordtech#1",
+          "product-laptops#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "laptop-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-nordtech#2",
+          "purchasing-policy#4",
+          "product-laptops#2",
+          "supplier-visiona-2025-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "headset-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-audio-video#1",
+          "supplier-soundco#2",
+          "supplier-soundco#1",
+          "purchasing-policy#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "headset-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-soundco#1",
+          "product-audio-video#1",
+          "supplier-soundco#2",
+          "supplier-soundco#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "headset-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-soundco#1",
+          "supplier-soundco#2",
+          "supplier-soundco#3",
+          "product-audio-video#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "ship-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "shipping-procedure#1",
+          "shipping-procedure#4",
+          "shipping-procedure#3",
+          "shipping-procedure#2"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.2640681225725909
+      },
+      {
+        "query_id": "ship-agent",
+        "style": "agent",
+        "retrieved": [
+          "shipping-procedure#3",
+          "shipping-procedure#1",
+          "shipping-procedure#4",
+          "shipping-procedure#2"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.2640681225725909
+      },
+      {
+        "query_id": "ship-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "returns-policy#1",
+          "cancellation-policy#4",
+          "cancellation-policy#3",
+          "supplier-soundco#2"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "cancellation-policy#3",
+          "cancellation-policy#1",
+          "cancellation-policy#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "cancel-agent",
+        "style": "agent",
+        "retrieved": [
+          "cancellation-policy#1",
+          "cancellation-policy#2",
+          "cancellation-policy#4",
+          "cancellation-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      {
+        "query_id": "cancel-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "cancellation-policy#3",
+          "cancellation-policy#4",
+          "purchasing-policy#2",
+          "cancellation-policy#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#4",
+          "supplier-keyworks#3",
+          "cancellation-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-agent",
+        "style": "agent",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#4",
+          "product-accessories#1",
+          "cancellation-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#4",
+          "product-accessories#1",
+          "cancellation-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "returns-policy-2024-archived#3",
+          "returns-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-agent",
+        "style": "agent",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "returns-policy-2024-archived#3",
+          "returns-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#3",
+          "returns-policy-2024-archived#2",
+          "returns-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      }
+    ]
+  },
+  {
+    "config": "dense-plain",
+    "k": 4,
+    "queries": 27,
+    "recall": 0.9444444444444444,
+    "precision": 0.25,
+    "hit_rate": 1.0,
+    "mrr": 0.8024691358024691,
+    "ndcg": 0.8283651011955762,
+    "by_style": {
+      "agent": 0.9444444444444444,
+      "instruction": 0.9444444444444444,
+      "paraphrase": 0.9444444444444444
+    },
+    "mean_latency_ms": 2.862470370372547,
+    "per_query": [
+      {
+        "query_id": "webcam-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-visiona#3",
+          "supplier-visiona-2025-archived#3",
+          "product-audio-video#2",
+          "supplier-visiona#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "webcam-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-visiona#3",
+          "supplier-visiona-2025-archived#3",
+          "product-audio-video#2",
+          "supplier-visiona#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "webcam-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-visiona#3",
+          "supplier-visiona-2025-archived#3",
+          "supplier-lumina-ended#2",
+          "supplier-visiona-2025-archived#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "monitor-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-visiona-2025-archived#2",
+          "supplier-visiona#2",
+          "product-displays#2",
+          "supplier-visiona#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "monitor-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-visiona#2",
+          "supplier-visiona#1",
+          "supplier-visiona-2025-archived#2",
+          "supplier-visiona#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "monitor-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-visiona#2",
+          "supplier-visiona-2025-archived#2",
+          "supplier-keyworks#3",
+          "warehouse-operations#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "supplier-visiona-2025-archived#3",
+          "purchasing-policy#4",
+          "product-accessories#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "supplier-keyworks#1",
+          "product-accessories#2",
+          "supplier-keyworks#5"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "supplier-keyworks#5",
+          "supplier-keyworks#3",
+          "supplier-keyworks#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-nordtech#2",
+          "supplier-nordtech#1",
+          "product-laptops#2",
+          "purchasing-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-nordtech#2",
+          "supplier-nordtech#1",
+          "supplier-nordtech#3",
+          "product-laptops#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-nordtech#2",
+          "supplier-visiona-2025-archived#3",
+          "supplier-visiona-2025-archived#2",
+          "supplier-porthub#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "headset-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-audio-video#1",
+          "supplier-soundco#1",
+          "supplier-soundco#2",
+          "supplier-soundco#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "headset-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-soundco#1",
+          "supplier-soundco#2",
+          "returns-policy#3",
+          "product-audio-video#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "headset-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-soundco#2",
+          "supplier-soundco#1",
+          "product-audio-video#1",
+          "supplier-soundco#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "ship-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "shipping-procedure#1",
+          "shipping-procedure#4",
+          "shipping-procedure#2",
+          "cancellation-policy#2"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.3065735963827292
+      },
+      {
+        "query_id": "ship-agent",
+        "style": "agent",
+        "retrieved": [
+          "shipping-procedure#3",
+          "shipping-procedure#2",
+          "shipping-procedure#1",
+          "cancellation-policy#2"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.38685280723454163
+      },
+      {
+        "query_id": "ship-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "finance-credit-holds#1",
+          "shipping-procedure#2",
+          "returns-policy#1",
+          "cancellation-policy#4"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.38685280723454163
+      },
+      {
+        "query_id": "cancel-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "cancellation-policy#3",
+          "cancellation-policy#1",
+          "cancellation-policy#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "cancel-agent",
+        "style": "agent",
+        "retrieved": [
+          "cancellation-policy#4",
+          "cancellation-policy#3",
+          "cancellation-policy#2",
+          "cancellation-policy#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "cancel-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "cancellation-policy#3",
+          "cancellation-policy#4",
+          "purchasing-policy#2",
+          "cancellation-policy#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#4",
+          "cancellation-policy#3",
+          "supplier-keyworks#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-agent",
+        "style": "agent",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#4",
+          "product-accessories#1",
+          "cancellation-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#4",
+          "product-accessories#1",
+          "cancellation-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "returns-policy-2024-archived#3",
+          "returns-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-agent",
+        "style": "agent",
+        "retrieved": [
+          "returns-policy-2024-archived#2",
+          "returns-policy#2",
+          "returns-policy-2024-archived#3",
+          "returns-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "returns-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "returns-policy-2024-archived#3",
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "returns-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      }
+    ]
+  },
+  {
+    "config": "hybrid",
+    "k": 4,
+    "queries": 27,
+    "recall": 0.8148148148148148,
+    "precision": 0.21296296296296297,
+    "hit_rate": 0.8518518518518519,
+    "mrr": 0.5679012345679012,
+    "ndcg": 0.6264151250214,
+    "by_style": {
+      "agent": 0.9444444444444444,
+      "instruction": 0.9444444444444444,
+      "paraphrase": 0.5555555555555556
+    },
+    "mean_latency_ms": 2.9860851852003245,
+    "per_query": [
+      {
+        "query_id": "webcam-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-visiona#3",
+          "product-audio-video#2",
+          "supplier-visiona#2",
+          "supplier-visiona-2025-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "webcam-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-audio-video#2",
+          "supplier-visiona#3",
+          "supplier-visiona-2025-archived#3",
+          "supplier-visiona#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "webcam-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-visiona-2025-archived#3",
+          "supplier-visiona#3",
+          "purchasing-policy#3",
+          "supplier-lumina-ended#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "monitor-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-displays#2",
+          "supplier-visiona#1",
+          "supplier-visiona#2",
+          "supplier-visiona-2025-archived#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "monitor-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-displays#2",
+          "supplier-visiona#2",
+          "supplier-visiona#1",
+          "supplier-visiona-2025-archived#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "monitor-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-keyworks#3",
+          "purchasing-policy#4",
+          "warehouse-operations#3",
+          "cancellation-policy#3"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "mouse-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "purchasing-policy#4",
+          "product-accessories#2",
+          "purchasing-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-accessories#2",
+          "supplier-keyworks#2",
+          "supplier-keyworks#1",
+          "supplier-lumina-ended#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "mouse-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "supplier-keyworks#1",
+          "supplier-keyworks#5",
+          "customer-accounts#6"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-nordtech#2",
+          "product-laptops#1",
+          "supplier-nordtech#1",
+          "product-laptops#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-laptops#1",
+          "supplier-nordtech#1",
+          "supplier-nordtech#2",
+          "product-laptops#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "laptop-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "purchasing-policy#4",
+          "purchasing-policy#3",
+          "supplier-porthub#2",
+          "supplier-visiona-2025-archived#3"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "headset-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-audio-video#1",
+          "supplier-soundco#1",
+          "supplier-soundco#2",
+          "purchasing-policy#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "headset-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-soundco#1",
+          "product-audio-video#1",
+          "supplier-soundco#2",
+          "returns-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "headset-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "product-audio-video#1",
+          "customer-accounts#6",
+          "product-audio-video#2",
+          "supplier-soundco#1"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "ship-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "shipping-procedure#1",
+          "shipping-procedure#3",
+          "shipping-procedure#4",
+          "shipping-procedure#2"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.2640681225725909
+      },
+      {
+        "query_id": "ship-agent",
+        "style": "agent",
+        "retrieved": [
+          "shipping-procedure#3",
+          "shipping-procedure#1",
+          "shipping-procedure#4",
+          "shipping-procedure#2"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.2640681225725909
+      },
+      {
+        "query_id": "ship-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "cancellation-policy#4",
+          "finance-credit-holds#1",
+          "customer-accounts#6",
+          "it-security#1"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "cancellation-policy#1",
+          "cancellation-policy#2",
+          "cancellation-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      {
+        "query_id": "cancel-agent",
+        "style": "agent",
+        "retrieved": [
+          "cancellation-policy#1",
+          "cancellation-policy#4",
+          "cancellation-policy#2",
+          "cancellation-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      {
+        "query_id": "cancel-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "cancellation-policy#3",
+          "cancellation-policy#4",
+          "cancellation-policy#2",
+          "supplier-visiona-2025-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#3",
+          "supplier-keyworks#4",
+          "supplier-keyworks#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-agent",
+        "style": "agent",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#4",
+          "product-accessories#1",
+          "supplier-keyworks#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#2",
+          "product-accessories#1",
+          "supplier-keyworks#4",
+          "cancellation-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "cancellation-policy#4",
+          "returns-policy-2024-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-agent",
+        "style": "agent",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "returns-policy#4",
+          "returns-policy-2024-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "supplier-porthub#3",
+          "supplier-keyworks#5"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      }
+    ]
+  },
+  {
+    "config": "hybrid-plain",
+    "k": 4,
+    "queries": 27,
+    "recall": 0.8333333333333334,
+    "precision": 0.2222222222222222,
+    "hit_rate": 0.8888888888888888,
+    "mrr": 0.6604938271604938,
+    "ndcg": 0.6884271830133465,
+    "by_style": {
+      "agent": 0.9444444444444444,
+      "instruction": 0.8333333333333334,
+      "paraphrase": 0.7222222222222222
+    },
+    "mean_latency_ms": 2.954281481514179,
+    "per_query": [
+      {
+        "query_id": "webcam-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-visiona#3",
+          "product-audio-video#2",
+          "supplier-visiona#2",
+          "supplier-visiona#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "webcam-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-visiona#3",
+          "supplier-visiona#1",
+          "product-audio-video#2",
+          "supplier-visiona-2025-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "webcam-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-visiona-2025-archived#3",
+          "supplier-visiona#3",
+          "purchasing-policy#3",
+          "supplier-lumina-ended#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "monitor-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-displays#2",
+          "supplier-visiona-2025-archived#2",
+          "supplier-visiona#1",
+          "supplier-visiona#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      {
+        "query_id": "monitor-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-visiona#2",
+          "supplier-visiona#1",
+          "product-displays#2",
+          "supplier-visiona-2025-archived#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "monitor-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "warehouse-operations#3",
+          "supplier-keyworks#3",
+          "purchasing-policy#4",
+          "purchasing-policy#3"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "mouse-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "purchasing-policy#4",
+          "supplier-visiona-2025-archived#3",
+          "supplier-keyworks#5"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "supplier-keyworks#1",
+          "product-accessories#2",
+          "product-audio-video#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "supplier-keyworks#5",
+          "supplier-keyworks#1",
+          "customer-accounts#6"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-nordtech#2",
+          "supplier-nordtech#1",
+          "customer-accounts#5",
+          "product-laptops#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-nordtech#1",
+          "supplier-nordtech#2",
+          "supplier-nordtech#3",
+          "product-laptops#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "laptop-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "purchasing-policy#4",
+          "supplier-porthub#2",
+          "purchasing-policy#5",
+          "purchasing-policy#3"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "headset-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-soundco#1",
+          "product-audio-video#1",
+          "supplier-soundco#2",
+          "purchasing-policy#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "headset-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-soundco#1",
+          "returns-policy#3",
+          "supplier-soundco#2",
+          "product-audio-video#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "headset-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#6",
+          "supplier-soundco#2",
+          "customer-accounts#4",
+          "supplier-soundco#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "ship-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "shipping-procedure#1",
+          "shipping-procedure#2",
+          "shipping-procedure#4",
+          "shipping-procedure#3"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.38685280723454163
+      },
+      {
+        "query_id": "ship-agent",
+        "style": "agent",
+        "retrieved": [
+          "shipping-procedure#2",
+          "shipping-procedure#3",
+          "shipping-procedure#1",
+          "shipping-procedure#4"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 0.6131471927654584
+      },
+      {
+        "query_id": "ship-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "finance-credit-holds#1",
+          "cancellation-policy#4",
+          "cancellation-policy#2",
+          "shipping-procedure#2"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.2640681225725909
+      },
+      {
+        "query_id": "cancel-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "cancellation-policy#1",
+          "cancellation-policy#2",
+          "cancellation-policy#4"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-agent",
+        "style": "agent",
+        "retrieved": [
+          "cancellation-policy#4",
+          "purchasing-policy#1",
+          "cancellation-policy#3",
+          "returns-policy-2024-archived#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "cancel-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "cancellation-policy#3",
+          "shipping-procedure#4",
+          "it-security#1",
+          "cancellation-policy#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#1",
+          "supplier-keyworks#3",
+          "product-accessories#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-agent",
+        "style": "agent",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#1",
+          "product-accessories#1",
+          "supplier-keyworks#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#2",
+          "product-accessories#1",
+          "supplier-keyworks#4",
+          "supplier-keyworks#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "cancellation-policy#4",
+          "cancellation-policy#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-agent",
+        "style": "agent",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "cancellation-policy#4",
+          "returns-policy-2024-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "returns-policy-2024-archived#2",
+          "returns-policy-2024-archived#3",
+          "returns-policy#2",
+          "supplier-visiona#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      }
+    ]
+  },
+  {
+    "config": "hybrid-mmr",
+    "k": 4,
+    "queries": 27,
+    "recall": 0.8888888888888888,
+    "precision": 0.23148148148148148,
+    "hit_rate": 0.9259259259259259,
+    "mrr": 0.7283950617283951,
+    "ndcg": 0.7624524320122831,
+    "by_style": {
+      "agent": 0.9444444444444444,
+      "instruction": 0.9444444444444444,
+      "paraphrase": 0.7777777777777778
+    },
+    "mean_latency_ms": 11.944155555536579,
+    "per_query": [
+      {
+        "query_id": "webcam-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-visiona#3",
+          "product-audio-video#2",
+          "purchasing-policy#4",
+          "supplier-visiona-2025-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "webcam-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-visiona#3",
+          "product-audio-video#2",
+          "supplier-visiona-2025-archived#3",
+          "supplier-lumina-ended#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "webcam-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-visiona#3",
+          "purchasing-policy#5",
+          "supplier-keyworks#2",
+          "supplier-visiona-2025-archived#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "monitor-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-displays#2",
+          "purchasing-policy#4",
+          "supplier-visiona#2",
+          "returns-policy-2024-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "monitor-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-visiona#2",
+          "product-displays#2",
+          "supplier-visiona-2025-archived#4",
+          "supplier-visiona#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "monitor-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-visiona#2",
+          "supplier-keyworks#3",
+          "warehouse-operations#3",
+          "purchasing-policy#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "purchasing-policy#4",
+          "supplier-visiona-2025-archived#3",
+          "product-accessories#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-accessories#2",
+          "supplier-keyworks#2",
+          "supplier-keyworks#1",
+          "supplier-lumina-ended#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "mouse-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "warehouse-operations#3",
+          "supplier-keyworks#5",
+          "supplier-visiona#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-nordtech#2",
+          "product-laptops#1",
+          "customer-accounts#5",
+          "purchasing-policy#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-laptops#1",
+          "supplier-nordtech#2",
+          "supplier-nordtech#1",
+          "product-laptops#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "laptop-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-nordtech#2",
+          "it-security#3",
+          "supplier-visiona#2",
+          "cancellation-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "headset-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-audio-video#1",
+          "purchasing-policy#4",
+          "supplier-soundco#2",
+          "supplier-visiona#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "headset-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-soundco#1",
+          "product-audio-video#1",
+          "supplier-soundco#2",
+          "returns-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "headset-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-soundco#1",
+          "supplier-soundco#3",
+          "customer-accounts#6",
+          "supplier-visiona#2"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "ship-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "shipping-procedure#1",
+          "shipping-procedure#2",
+          "cancellation-policy#3",
+          "shipping-procedure#4"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.38685280723454163
+      },
+      {
+        "query_id": "ship-agent",
+        "style": "agent",
+        "retrieved": [
+          "shipping-procedure#3",
+          "shipping-procedure#1",
+          "shipping-procedure#2",
+          "cancellation-policy#2"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.3065735963827292
+      },
+      {
+        "query_id": "ship-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "returns-policy#1",
+          "supplier-porthub#2",
+          "customer-accounts#6",
+          "cancellation-policy#3"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "cancellation-policy#1",
+          "cancellation-policy#3",
+          "supplier-visiona-2025-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "cancel-agent",
+        "style": "agent",
+        "retrieved": [
+          "cancellation-policy#1",
+          "cancellation-policy#3",
+          "cancellation-policy#2",
+          "cancellation-policy#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "cancel-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "cancellation-policy#3",
+          "supplier-soundco#2",
+          "purchasing-policy#2",
+          "cancellation-policy#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#5",
+          "cancellation-policy#3",
+          "customer-accounts#6"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-agent",
+        "style": "agent",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#4",
+          "product-accessories#1",
+          "customer-accounts#6"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#4",
+          "product-accessories#1",
+          "supplier-porthub#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "returns-policy#3",
+          "purchasing-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-agent",
+        "style": "agent",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "returns-policy#3",
+          "returns-policy-2024-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#3",
+          "supplier-keyworks#5",
+          "returns-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      }
+    ]
+  },
+  {
+    "config": "bm25-rewrite",
+    "k": 4,
+    "queries": 27,
+    "recall": 0.6296296296296297,
+    "precision": 0.16666666666666666,
+    "hit_rate": 0.6666666666666666,
+    "mrr": 0.4074074074074074,
+    "ndcg": 0.4597484583547332,
+    "by_style": {
+      "agent": 0.8333333333333334,
+      "instruction": 0.7222222222222222,
+      "paraphrase": 0.3333333333333333
+    },
+    "mean_latency_ms": 1316.0540666666477,
+    "per_query": [
+      {
+        "query_id": "webcam-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-audio-video#2",
+          "supplier-visiona#3",
+          "supplier-visiona#1",
+          "supplier-porthub#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "webcam-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-audio-video#2",
+          "supplier-visiona#3",
+          "supplier-visiona#1",
+          "supplier-lumina-ended#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "webcam-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "purchasing-policy#3",
+          "purchasing-policy#4",
+          "supplier-visiona-2025-archived#3",
+          "supplier-porthub#2"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "monitor-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#6",
+          "supplier-visiona-2025-archived#4",
+          "returns-policy#2",
+          "product-laptops#2"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "monitor-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-displays#2",
+          "supplier-visiona#1",
+          "supplier-visiona#2",
+          "product-displays#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "monitor-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "purchasing-policy#3",
+          "purchasing-policy#4",
+          "purchasing-policy#2",
+          "supplier-visiona#5"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "mouse-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "product-accessories#2",
+          "supplier-keyworks#1",
+          "it-security#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-accessories#2",
+          "supplier-keyworks#2",
+          "supplier-keyworks#1",
+          "purchasing-policy#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "mouse-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "supplier-keyworks#1",
+          "product-accessories#2",
+          "supplier-keyworks#5"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-nordtech#1",
+          "product-laptops#1",
+          "supplier-nordtech#2",
+          "product-laptops#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "laptop-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-nordtech#1",
+          "product-laptops#1",
+          "supplier-nordtech#2",
+          "product-laptops#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "laptop-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-porthub#2",
+          "supplier-nordtech#3",
+          "purchasing-policy#4",
+          "shipping-procedure#3"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "headset-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-audio-video#1",
+          "supplier-soundco#1",
+          "supplier-soundco#3",
+          "supplier-soundco#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      {
+        "query_id": "headset-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-soundco#1",
+          "product-audio-video#1",
+          "returns-policy#3",
+          "supplier-soundco#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.43067655807339306
+      },
+      {
+        "query_id": "headset-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "product-audio-video#2",
+          "product-audio-video#1",
+          "purchasing-policy#2",
+          "customer-accounts#6"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "ship-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "shipping-procedure#1",
+          "shipping-procedure#3",
+          "shipping-procedure#4",
+          "shipping-procedure#2"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.2640681225725909
+      },
+      {
+        "query_id": "ship-agent",
+        "style": "agent",
+        "retrieved": [
+          "shipping-procedure#3",
+          "shipping-procedure#1",
+          "shipping-procedure#4",
+          "shipping-procedure#2"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.2640681225725909
+      },
+      {
+        "query_id": "ship-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "finance-credit-holds#1",
+          "customer-accounts#1",
+          "cancellation-policy#1",
+          "it-security#1"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "cancellation-policy#1",
+          "cancellation-policy#2",
+          "cancellation-policy#4",
+          "customer-accounts#2"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-agent",
+        "style": "agent",
+        "retrieved": [
+          "cancellation-policy#1",
+          "cancellation-policy#4",
+          "cancellation-policy#2",
+          "returns-policy-2024-archived#1"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#3",
+          "supplier-keyworks#4",
+          "shipping-procedure#3",
+          "cancellation-policy#2"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "bistro-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#1",
+          "product-accessories#1",
+          "supplier-keyworks#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-agent",
+        "style": "agent",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#1",
+          "supplier-keyworks#4",
+          "supplier-keyworks#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#2",
+          "product-accessories#1",
+          "supplier-keyworks#4",
+          "supplier-keyworks#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "cancellation-policy#4",
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "returns-policy#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "returns-agent",
+        "style": "agent",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "cancellation-policy#4",
+          "returns-policy-2024-archived#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "returns-policy#2",
+          "cancellation-policy#4",
+          "returns-policy-2024-archived#1",
+          "cancellation-policy#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      }
+    ]
+  },
+  {
+    "config": "hybrid-rewrite",
+    "k": 4,
+    "queries": 27,
+    "recall": 0.7407407407407407,
+    "precision": 0.19444444444444445,
+    "hit_rate": 0.7777777777777778,
+    "mrr": 0.5092592592592593,
+    "ndcg": 0.5620237016330727,
+    "by_style": {
+      "agent": 0.8333333333333334,
+      "instruction": 0.8333333333333334,
+      "paraphrase": 0.5555555555555556
+    },
+    "mean_latency_ms": 6024.477811111098,
+    "per_query": [
+      {
+        "query_id": "webcam-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "product-audio-video#2",
+          "supplier-visiona#3",
+          "supplier-visiona#1",
+          "supplier-visiona-2025-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "webcam-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-visiona#3",
+          "product-audio-video#2",
+          "supplier-visiona#1",
+          "supplier-visiona-2025-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "webcam-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-visiona-2025-archived#3",
+          "supplier-visiona#3",
+          "purchasing-policy#3",
+          "supplier-visiona#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "monitor-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-visiona-2025-archived#4",
+          "supplier-visiona#1",
+          "supplier-visiona#2",
+          "supplier-visiona-2025-archived#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "monitor-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-displays#2",
+          "supplier-visiona#2",
+          "supplier-visiona#1",
+          "product-displays#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "monitor-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "purchasing-policy#3",
+          "purchasing-policy#4",
+          "purchasing-policy#2",
+          "supplier-visiona#5"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "mouse-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "product-accessories#2",
+          "supplier-keyworks#1",
+          "supplier-keyworks#5"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "mouse-agent",
+        "style": "agent",
+        "retrieved": [
+          "product-accessories#2",
+          "supplier-keyworks#2",
+          "supplier-keyworks#1",
+          "supplier-keyworks#5"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "query_id": "mouse-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-keyworks#2",
+          "supplier-keyworks#1",
+          "product-accessories#2",
+          "supplier-keyworks#5"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "laptop-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-nordtech#1",
+          "product-laptops#1",
+          "supplier-nordtech#2",
+          "product-laptops#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "laptop-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-nordtech#1",
+          "product-laptops#1",
+          "supplier-nordtech#2",
+          "product-laptops#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "laptop-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "purchasing-policy#3",
+          "supplier-porthub#2",
+          "supplier-nordtech#3",
+          "cancellation-policy#3"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "headset-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-soundco#1",
+          "product-audio-video#1",
+          "supplier-soundco#2",
+          "supplier-soundco#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "headset-agent",
+        "style": "agent",
+        "retrieved": [
+          "supplier-soundco#1",
+          "product-audio-video#1",
+          "supplier-soundco#2",
+          "returns-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "headset-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "product-audio-video#1",
+          "product-audio-video#2",
+          "supplier-soundco#1",
+          "supplier-soundco#3"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "ship-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "shipping-procedure#1",
+          "shipping-procedure#2",
+          "shipping-procedure#4",
+          "shipping-procedure#3"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.5,
+        "ndcg": 0.38685280723454163
+      },
+      {
+        "query_id": "ship-agent",
+        "style": "agent",
+        "retrieved": [
+          "shipping-procedure#3",
+          "shipping-procedure#1",
+          "shipping-procedure#4",
+          "shipping-procedure#2"
+        ],
+        "recall": 0.5,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.25,
+        "ndcg": 0.2640681225725909
+      },
+      {
+        "query_id": "ship-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "finance-credit-holds#1",
+          "customer-accounts#6",
+          "customer-accounts#5",
+          "returns-policy#2"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "supplier-visiona-2025-archived#3",
+          "supplier-visiona#3",
+          "cancellation-policy#1",
+          "cancellation-policy#2"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-agent",
+        "style": "agent",
+        "retrieved": [
+          "cancellation-policy#1",
+          "cancellation-policy#2",
+          "cancellation-policy#4",
+          "returns-policy#1"
+        ],
+        "recall": 0.0,
+        "precision": 0.0,
+        "hit": 0.0,
+        "rr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "query_id": "cancel-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "supplier-visiona-2025-archived#3",
+          "supplier-visiona#3",
+          "cancellation-policy#3",
+          "supplier-porthub#2"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "query_id": "bistro-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#1",
+          "supplier-keyworks#3",
+          "product-accessories#1"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-agent",
+        "style": "agent",
+        "retrieved": [
+          "customer-accounts#2",
+          "supplier-keyworks#4",
+          "supplier-keyworks#3",
+          "supplier-keyworks#5"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "bistro-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "customer-accounts#2",
+          "product-accessories#1",
+          "supplier-keyworks#4",
+          "cancellation-policy#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-instruction",
+        "style": "instruction",
+        "retrieved": [
+          "returns-policy#2",
+          "cancellation-policy#4",
+          "returns-policy-2024-archived#2",
+          "returns-policy#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-agent",
+        "style": "agent",
+        "retrieved": [
+          "returns-policy#2",
+          "returns-policy-2024-archived#2",
+          "returns-policy-2024-archived#3",
+          "returns-policy#4"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "query_id": "returns-paraphrase",
+        "style": "paraphrase",
+        "retrieved": [
+          "returns-policy#2",
+          "cancellation-policy#4",
+          "returns-policy#1",
+          "returns-policy-2024-archived#3"
+        ],
+        "recall": 1.0,
+        "precision": 0.25,
+        "hit": 1.0,
+        "rr": 1.0,
+        "ndcg": 1.0
+      }
+    ]
+  }
+]

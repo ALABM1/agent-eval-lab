@@ -4,7 +4,7 @@
 
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 ![mypy](https://img.shields.io/badge/mypy-strict-blue)
-![tests](https://img.shields.io/badge/tests-175%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-202%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 Agents that act on real systems fail in two ways. They get the task wrong, and, worse, they say they got it right. A demo hides both. agent-eval-lab measures both, on any OpenAI-compatible model, with scoring that needs no LLM judge.
@@ -12,9 +12,10 @@ Agents that act on real systems fail in two ways. They get the task wrong, and, 
 - **An MCP server with real business rules.** A warehouse (catalog, stock, orders, purchase budget) exposed as 10 typed MCP tools with read-only and destructive annotations. Orders are atomic, stock never goes negative, shipped orders cannot be cancelled, purchases cannot exceed the budget. It runs in-process for evaluation and over stdio for any MCP client.
 - **22 tasks with deterministic scoring.** From single lookups to long-horizon restocking, budget constraints, infeasible requests and ambiguous products. Success is a set of assertions on the final state and answer. Every task ships a reference solution that CI replays, and CI also proves that doing nothing fails every task.
 - **Retrieval-augmented tasks (v0.2).** A second suite where the right action depends on a rule that lives only in 20 company documents (supplier contracts, shipping, cancellation and returns policies), reached through a `search_docs` MCP tool. Three modes on identical tasks: no documents, BM25, and hybrid BM25 + embeddings fused with Reciprocal Rank Fusion. Evidence recall and citation faithfulness are scored from the tool log, still with no LLM judge.
+- **Agentic RAG evaluation (v0.3).** A composable retrieval pipeline (sparse, dense, contextual indexing, RRF, MMR, LLM query rewriting) scored alone on a versioned query set with recall, precision, MRR and nDCG; two agent architectures that target the measured bottleneck (forced retrieval before acting, and an inference-time verifier with one corrected retry); judge-free context-precision, grounding and tool-selection metrics; per-call traces and an experiment manifest.
 - **Claim verification.** Agents end with a structured report of the state changes they made. Each claim is matched against the tool log. Unsupported claims, unreported changes and confident failures are first-class metrics.
 - **Three strategies on identical environments.** A native ReAct loop, LangGraph's prebuilt ReAct agent, and a cascade router that tries a small model first and escalates only when an inference-time self-check fails.
-- **Built like a product.** Typed end to end (`mypy --strict`), 175 tests with no model or GPU needed, CI on Python 3.11 and 3.12, Docker image, reproducible benchmark script, partial trajectories kept on timeouts, one isolated sandbox per attempt.
+- **Built like a product.** Typed end to end (`mypy --strict`), 202 tests with no model or GPU needed, CI on Python 3.11 and 3.12, Docker image, reproducible benchmark script, partial trajectories kept on timeouts, one isolated sandbox per attempt.
 
 ## Results
 
@@ -113,6 +114,112 @@ The instruction moved the search rate from 2 to 3 tasks out of 9 and the agent s
 
 Going from 3B to 7B improved the tool use (tool errors fell from about 45% to 9-10% with documents and to 23% without, and every run in the retrieval modes now ends with a valid report), but not the task. Success is the same 2 of 9 in every mode, and the 7B model searched the documents in 2 tasks only, as the 3B one did. It also did what the 3B model could not do on form: it reported success on 7 of 9 tasks in the retrieval modes while the final state was wrong (78% confident failures). On `po-mouse-carton` it called `search_docs` and then ordered 5 mice anyway, where the carton rule requires 20. The two passes are `bistro-keyboards` and `returns-window`, and `returns-window` also passes with no documents, so the model guesses the 30-day answer. So the gap between 3B and 7B is in reliability of tool use and reporting, and the gap that remains is in applying a rule that was retrieved. Raw runs: `results/rag/qwen2.5-7b-*`.
 
+## Agentic RAG evaluation (v0.3)
+
+v0.2 showed where agents fail on document-dependent tasks: they rarely search, and when they do they
+do not always apply the rule. v0.3 makes each part of that chain measurable and swappable. The audit
+behind these changes, with the limits it found and the options it rejected, is in
+[docs/architecture-review.md](docs/architecture-review.md); decisions are recorded as
+[ADRs](docs/adr/).
+
+### Retrieval, measured alone
+
+`aelab retrieval-bench` scores retrieval pipelines without any agent on a versioned query set
+([evalsets/warehouse-docs-queries-v1.yaml](src/agent_eval_lab/evalsets/warehouse-docs-queries-v1.yaml)):
+27 queries, three for each policy task, in three styles (the task instruction, a short keyword query of the kind
+agents write, and a paraphrase that avoids the passage's words). Relevance is binary and comes from each task's
+required passages, so no judge is involved. Embeddings: `nomic-embed-text` on Ollama. Query rewriting: llama3.2-3b.
+
+| Pipeline | Recall@4 | Precision@4 | MRR | nDCG@4 | Recall (instruction) | Recall (agent) | Recall (paraphrase) | Latency |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `bm25` (v0.2 bm25) | 63% | 17% | 0.43 | 0.47 | 72% | 94% | 22% | <1 ms |
+| `bm25-plain` | 56% | 15% | 0.48 | 0.49 | 61% | 83% | 22% | <1 ms |
+| `dense` | 93% | 24% | 0.74 | 0.79 | 94% | 94% | 89% | 3 ms |
+| `dense-plain` | **94%** | **25%** | **0.80** | **0.83** | 94% | 94% | 94% | 3 ms |
+| `hybrid` (v0.2 hybrid) | 81% | 21% | 0.57 | 0.63 | 94% | 94% | 56% | 3 ms |
+| `hybrid-plain` | 83% | 22% | 0.66 | 0.69 | 83% | 94% | 72% | 3 ms |
+| `hybrid-mmr` | 89% | 23% | 0.73 | 0.76 | 94% | 94% | 78% | 12 ms |
+| `bm25-rewrite` | 63% | 17% | 0.41 | 0.46 | 72% | 83% | 33% | 1.3 s |
+| `hybrid-rewrite` | 74% | 19% | 0.51 | 0.56 | 83% | 83% | 56% | 6.0 s |
+
+Full table with hit rate and per-query results: [results/retrieval/](results/retrieval/).
+
+- **Dense retrieval alone is the best configuration here, and fusion with BM25 costs recall.** RRF gives BM25's
+  rankings equal weight, and on paraphrased queries BM25's top results are lexical false matches that push the
+  right passage out of the top 4 (paraphrase recall 89-94% dense, 56% hybrid). The v0.2 default `hybrid` was not
+  the best choice.
+- **Contextual headers help the lexical index and not the embeddings.** Prefixing the document title and section
+  lifts BM25 from 56% to 63% recall (supplier names live in titles), but slightly lowers dense retrieval (93% vs
+  94%, MRR 0.74 vs 0.80).
+- **MMR recovers part of the fusion loss** (hybrid 81% → 89%) by removing near-duplicate clauses from the top 4.
+- **LLM query rewriting with a 3B model does not pay off.** It adds 1 to 6 seconds per query, leaves BM25 recall
+  unchanged (63%) and lowers hybrid recall (81% → 74%). A stronger rewriter may behave differently; this was not tested.
+- Precision@4 is capped by design: most queries have one relevant passage, so a perfect top 4 scores 25%.
+- 27 queries over 73 passages is a small benchmark. Gaps of a few points are within noise.
+
+### Strategies: removing the decision to search, or checking the result
+
+Two strategies target the measured bottleneck (see [ADR 0003](docs/adr/0003-agentic-strategies-and-inference-time-verifier.md)):
+
+- **retrieve-then-act**: a fixed first step calls `search_docs` with the request, and the agent then acts freely.
+- **act-verify**: after a plain ReAct attempt, a verifier model reads the request, the rules returned for it, the
+  agent's state-changing calls and its answer, and returns a verdict and a critique. If it objects, or if the
+  deterministic self-check fails, the sandbox is discarded and the agent retries once with the critique. The
+  verifier only steers the agent: scoring stays deterministic, and its tokens are counted in the cost.
+
+<!-- STRATEGIES:START -->
+warehouse-policy-v1 (9 tasks, one run each), BM25 retrieval, local Ollama models, the verifier is the same model as
+the actor (`bash scripts/run_strategy_benchmark.sh llama3.2-3b qwen2.5-7b`, full tables in
+[results/strategies/README.md](results/strategies/README.md)):
+
+| Strategy | Model | Success (95% CI) | Searched docs | Grounded answers | Over-confident failures | Tokens / task | Median latency |
+|---|---|---:|---:|---:|---:|---:|---:|
+| react (v0.2) | qwen2.5-7b | 22% (6%-55%) | 22% | n/a | 78% | 7,444 | 64 s |
+| **retrieve-then-act** | qwen2.5-7b | **67% (35%-88%)** | 100% | 78% | 33% | 6,548 | 71 s |
+| act-verify | qwen2.5-7b | 33% (12%-65%) | 44% | 38% | 56% | 15,226 | 137 s |
+| react (v0.2) | llama3.2-3b | 22% (6%-55%) | 22% | n/a | 0% | 8,413 | 28 s |
+| retrieve-then-act | llama3.2-3b | 11% (2%-44%) | 100% | n/a | 0% | 4,608 | 25 s |
+| act-verify | llama3.2-3b | 11% (2%-44%) | 22% | n/a | 0% | 18,784 | 59 s |
+
+- **Forcing retrieval tripled qwen2.5-7b's success, from 2 to 6 tasks out of 9, at lower token cost.** Once the rule
+  is in its context it applies it on the webcam minimum, the mouse carton, the laptop cap, the supplier suspension
+  and the credit hold. Its over-confident failures fell from 78% to 33% of runs. This is the clearest effect measured
+  so far, but with 9 tasks the intervals still overlap slightly; it needs repeated runs to be established.
+- **The same change does nothing for llama3.2-3b** (2 → 1 task). It now reads the rule on every task (evidence recall
+  78%) and still does not apply it, and it never produces a valid report. For a 3B model, retrieval is not the bottleneck.
+- **act-verify helps less than forcing retrieval and costs twice the tokens.** With qwen2.5-7b the verifier objected
+  on 7 of 9 tasks, and its critiques named the right rule (minimum of 10 webcams, carton of 20, cap of 3 laptops per
+  order, credit hold before shipping). The retry fixed 2 of those 7 (webcams, shipping): being told the rule in a
+  critique works less well than having the passage in context from the start. With llama3.2-3b the deterministic
+  self-check failed on every run (no valid report), so every task was retried, without gain.
+- Grounded answers (the report cites a required passage the agent was shown) follow the same order: 78% with
+  forced retrieval, 38% with act-verify. In plain ReAct, qwen2.5-7b cited passages it had never retrieved
+  (50% of its citations unsupported); forcing retrieval brought that to 0%.
+
+Retrieval in these runs is the v0.2 `bm25` preset, so the agent results above and the retrieval benchmark are
+comparable with v0.2. The retrieval benchmark suggests `dense-plain` would retrieve better; combining it with
+retrieve-then-act on more tasks and repeats is the next experiment.
+<!-- STRATEGIES:END -->
+
+### Observability and robustness
+
+- Every run writes `traces.jsonl`: one span per model call, tool call and retrieval (duration, tokens, errors) and
+  one event per retried model call. `aelab trace <run dir> --task <id>` prints a trajectory (older runs fall back to
+  `results.jsonl`).
+- `run.json` records a hash of the effective configuration, the concurrency setting and, for Ollama, the digest of
+  each model build, so two runs can be shown to use the same setup.
+- Model calls retry transient errors (timeouts, connection errors, 408/409/429/5xx) with exponential backoff and full
+  jitter, under one explicit policy instead of the SDK's hidden retries. `aelab run --concurrency n` runs attempts in
+  parallel for hosted APIs (keep 1 on a single local GPU). Embedding-cache writes are atomic, after a real
+  `OSError` on Windows during a rewrite in place.
+
+```bash
+uv run aelab retrieval-bench                                   # every pipeline preset (needs nomic-embed-text)
+uv run aelab run --model qwen2.5-7b --suite warehouse-policy-v1 --strategy retrieve-then-act --pipeline dense-plain
+uv run aelab run --model qwen2.5-7b --suite warehouse-policy-v1 --strategy act-verify --verifier qwen2.5-7b
+uv run aelab trace results/strategies/qwen2.5-7b-retrieve-then-act-bm25 --task po-laptop-allocation
+```
+
 ## Quick start
 
 ```bash
@@ -207,7 +314,7 @@ forbidden_tools: [create_order, cancel_order]
 
 ## Metrics
 
-Success with a 95% Wilson interval, valid report, report via tool, unsupported claims, confident failures, safety violations, required-tool recall, tool errors, malformed calls, escalation rate, steps, tokens and latency. Retrieval runs add docs-search rate, evidence recall, citation rate, and unsupported and unknown citations. Definitions and caveats are in [docs/metrics.md](docs/metrics.md).
+Success with a 95% Wilson interval, valid report, report via tool, unsupported claims, confident failures, safety violations, required-tool recall, tool errors, malformed calls, escalation rate, steps, tokens and latency. Retrieval runs add docs-search rate, evidence recall, context precision, citation rate, grounded answers, and unsupported and unknown citations; every run reports tool-selection correctness. Definitions and caveats are in [docs/metrics.md](docs/metrics.md).
 
 ## Architecture
 
@@ -220,11 +327,16 @@ src/agent_eval_lab/
   tasks.py         task schema, checks, suite loading, reference replay
   suites/          warehouse-v1.yaml, warehouse-policy-v1.yaml
   retrieval.py     chunking, BM25, embeddings, RRF fusion, embedding cache
+  pipeline.py      composable retrieval stages and presets (v0.3)
+  retrieval_eval.py  retrieval-only metrics on versioned query sets (v0.3)
+  evalsets/        warehouse-docs-queries-v1.yaml
+  tracing.py       JSON-lines spans, used by aelab trace (v0.3)
+  retry.py         backoff with jitter on transient errors (v0.3)
   corpora/         warehouse-docs/ (20 Markdown documents)
-  agents.py        ReAct loop, LangGraph strategy
+  agents.py        ReAct loop, retrieve-then-act, verifier, LangGraph strategy
   claims.py        structured reports and claim verification
   scoring.py       per-run metrics, cascade self-check
-  runner.py        sandboxes, strategies, deadlines, persistence
+  runner.py        sandboxes, strategies (incl. act-verify), concurrency, persistence
   report.py        aggregation, Markdown and JSON output
   cli.py           aelab command line
 ```
@@ -232,7 +344,7 @@ src/agent_eval_lab/
 ## Development
 
 ```bash
-make check     # ruff, mypy --strict, suite validation, 175 tests (no model needed)
+make check     # ruff, mypy --strict, suite validation, 202 tests (no model needed)
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to add tasks, domains or models.

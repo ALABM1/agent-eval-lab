@@ -16,6 +16,8 @@ from typing import Any, Protocol
 
 from pydantic import BaseModel, Field
 
+from agent_eval_lab import tracing
+from agent_eval_lab.retry import RetryPolicy, retry_async
 from agent_eval_lab.trajectory import Usage
 
 
@@ -51,7 +53,7 @@ class ModelSpec(BaseModel):
     temperature: float = 0.0
     max_tokens: int = 1024
     timeout_s: float = 120.0
-    max_retries: int = 2
+    max_retries: int = Field(default=2, ge=0, description="Retries on transient errors (backoff with jitter)")
     seed: int | None = 7
     extra_body: dict[str, Any] = Field(default_factory=dict, description="Provider-specific options")
 
@@ -69,8 +71,9 @@ class OpenAICompatibleModel:
             base_url=spec.base_url,
             api_key=api_key or "not-needed",
             timeout=spec.timeout_s,
-            max_retries=spec.max_retries,
+            max_retries=0,  # one retry policy, ours: visible in traces (see retry.py)
         )
+        self._policy = RetryPolicy(max_attempts=spec.max_retries + 1)
 
     async def complete(self, messages: Sequence[dict[str, Any]], tools: Sequence[dict[str, Any]]) -> ChatTurn:
         from openai import OpenAIError
@@ -87,10 +90,22 @@ class OpenAICompatibleModel:
             kwargs["seed"] = self._spec.seed
         if self._spec.extra_body:
             kwargs["extra_body"] = self._spec.extra_body
-        try:
-            resp = await self._client.chat.completions.create(**kwargs)
-        except OpenAIError as exc:
-            raise ModelError(f"{type(exc).__name__}: {exc}") from exc
+
+        def on_retry(n: int, exc: BaseException, wait: float) -> None:
+            tracing.event(
+                "retry", self.name, retry=n, wait_s=round(wait, 3), error=f"{type(exc).__name__}: {exc}"[:200]
+            )
+
+        with tracing.span("model", self.name) as sp:
+            try:
+                resp = await retry_async(
+                    lambda: self._client.chat.completions.create(**kwargs), self._policy, on_retry=on_retry
+                )
+            except OpenAIError as exc:
+                raise ModelError(f"{type(exc).__name__}: {exc}") from exc
+            if resp.usage is not None:
+                sp["prompt_tokens"] = resp.usage.prompt_tokens or 0
+                sp["completion_tokens"] = resp.usage.completion_tokens or 0
         if not resp.choices:
             raise ModelError("endpoint returned no choices")
         msg = resp.choices[0].message

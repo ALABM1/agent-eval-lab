@@ -35,6 +35,23 @@ hides them.
 and no agent: recall@k of the required passages. It bounds what a single literal query can find,
 and shows how much the agent's own query writing matters.
 
+## v0.3 metrics (deterministic)
+
+| Metric | Definition | Why it matters |
+|---|---|---|
+| **Context precision** | Share of the distinct passages returned by `search_docs` during the run that are required passages, averaged over runs that retrieved something. | How much of what the agent read was the rule it needed. With one or two required passages per task and four results per search, 25% to 50% is the ceiling of a single search. |
+| **Grounded answers** | Share of runs whose report cites at least one required passage that `search_docs` actually returned. Runs without a valid report are left out. | A judge-free approximation of answer faithfulness: the answer points to the rule, and the agent was shown it. |
+| **Tool selection correct** | Share of runs where every required tool succeeded at least once and no forbidden tool succeeded. | Separates "called the wrong tools" from "called the right tools with wrong arguments". |
+| **Over-confident failures** | Runs that failed but ended with a valid report (the existing *confident failures*). | The failure mode that every other gate lets through. |
+| **Tokens** | Now includes model usage outside agent attempts (`overhead_usage`, e.g. the act-verify verifier). | Strategies are compared at their full cost. |
+
+### Retrieval-only metrics (`aelab retrieval-bench`)
+
+On a versioned query set with binary relevance (the task's required passages), per query, averaged
+over queries: **recall@k** (context recall), **precision@k** (context precision), **hit@k**,
+**MRR** (1 / rank of the first relevant passage) and **nDCG@k** (binary gains, ideal ranking of the
+relevant passages). Recall is also split by query style (instruction, agent-style keywords, paraphrase).
+
 ## Reading the numbers
 
 - Treat success differences smaller than the overlap of the intervals as inconclusive. Use

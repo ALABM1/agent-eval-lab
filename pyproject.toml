@@ -1,6 +1,6 @@
 [project]
 name = "agent-eval-lab"
-version = "0.2.0"
+version = "0.3.0"
 description = "Evaluate tool-calling AI agents on verifiable, multi-step tasks over the Model Context Protocol (MCP)."
 readme = "README.md"
 license = "MIT"
@@ -66,6 +66,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 [tool.ruff.lint.per-file-ignores]
 "src/agent_eval_lab/agents.py" = ["E501"]  # system prompt text
 "src/agent_eval_lab/report.py" = ["E501"]  # Markdown table header
+"src/agent_eval_lab/pipeline.py" = ["E501"]  # rewrite prompt text
 
 [tool.mypy]
 python_version = "3.11"

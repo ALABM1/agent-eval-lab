@@ -130,7 +130,14 @@ async def test_grounded_run_scores_recall_and_faithful_citations(tmp_path: Path)
     assert r.score.required_tool_recall == 1.0
     assert "search_docs" in model.seen_messages[0][0]["content"]  # document rules in the system prompt
     md = to_markdown(summarise(load_results(tmp_path)))
-    assert "**Retrieval**" in md and "| `react:fake+bm25` | 100% | 100% | 100% | 0% | 0% |" in md
+    # v0.3 table: searched, evidence recall, context precision, cited, grounded, unsupported, unknown
+    assert "**Retrieval**" in md
+    assert any(
+        line.startswith("| `react:fake+bm25` | 100% | 100% |") and line.endswith("| 100% | 100% | 0% | 0% |")
+        for line in md.splitlines()
+    )
+    assert r.score.grounded_answer is True and r.score.tool_selection_ok is True
+    assert r.score.context_precision == round(1 / r.score.passages_retrieved, 4)
 
 
 async def test_fabricated_and_unshown_citations_are_caught(tmp_path: Path) -> None:

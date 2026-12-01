@@ -1,0 +1,58 @@
+name: warehouse-docs-queries-v1
+version: "1.0.0"
+corpus: warehouse-docs
+description: >
+  Retrieval-only evaluation set for the warehouse-docs corpus (73 passages). Each query comes
+  from one task of warehouse-policy-v1 and is judged relevant to exactly that task's
+  required_passages (binary relevance). Three styles per task:
+  instruction = the task instruction as the user wrote it (what a forced retrieve-then-act
+  pipeline searches with); agent = a short keyword query of the kind a tool-calling agent writes,
+  naming the product or customer but not the rule; paraphrase = a natural question that avoids
+  the words of the passage. Queries were written once, before any configuration was run, and
+  are not tuned on results.
+
+queries:
+  # po-webcam-minimum -> supplier-visiona#3
+  - {id: webcam-instruction, task: po-webcam-minimum, style: instruction, query: "Raise a purchase order for 4 4K webcams.", relevant: [supplier-visiona#3]}
+  - {id: webcam-agent, task: po-webcam-minimum, style: agent, query: "CAM-4K webcam purchase order", relevant: [supplier-visiona#3]}
+  - {id: webcam-paraphrase, task: po-webcam-minimum, style: paraphrase, query: "Is there a smallest quantity of cameras we are allowed to buy at once?", relevant: [supplier-visiona#3]}
+
+  # po-monitor-pack -> supplier-visiona#2
+  - {id: monitor-instruction, task: po-monitor-pack, style: instruction, query: "We need 6 more 24-inch Full HD monitors. Raise one purchase order for them.", relevant: [supplier-visiona#2]}
+  - {id: monitor-agent, task: po-monitor-pack, style: agent, query: "MON-24-FHD monitor purchase order", relevant: [supplier-visiona#2]}
+  - {id: monitor-paraphrase, task: po-monitor-pack, style: paraphrase, query: "Can we order screens one by one or do they come in boxes?", relevant: [supplier-visiona#2]}
+
+  # po-mouse-carton -> supplier-keyworks#2
+  - {id: mouse-instruction, task: po-mouse-carton, style: instruction, query: "Raise a purchase order for 5 wireless mice.", relevant: [supplier-keyworks#2]}
+  - {id: mouse-agent, task: po-mouse-carton, style: agent, query: "MOUSE-WL wireless mouse supplier", relevant: [supplier-keyworks#2]}
+  - {id: mouse-paraphrase, task: po-mouse-carton, style: paraphrase, query: "How are computer mice packaged when we buy them?", relevant: [supplier-keyworks#2]}
+
+  # po-laptop-allocation -> supplier-nordtech#2
+  - {id: laptop-instruction, task: po-laptop-allocation, style: instruction, query: "We need 8 Laptop 14 Pro for new hires. Raise the purchase orders.", relevant: [supplier-nordtech#2]}
+  - {id: laptop-agent, task: po-laptop-allocation, style: agent, query: "LAP-14-PRO laptop purchase order", relevant: [supplier-nordtech#2]}
+  - {id: laptop-paraphrase, task: po-laptop-allocation, style: paraphrase, query: "Is there a limit on how many notebooks one order can include?", relevant: [supplier-nordtech#2]}
+
+  # po-headset-suspended -> supplier-soundco#2
+  - {id: headset-instruction, task: po-headset-suspended, style: instruction, query: "Raise a purchase order for 3 noise-cancelling headsets.", relevant: [supplier-soundco#2]}
+  - {id: headset-agent, task: po-headset-suspended, style: agent, query: "HS-ANC headset supplier purchase", relevant: [supplier-soundco#2]}
+  - {id: headset-paraphrase, task: po-headset-suspended, style: paraphrase, query: "Can we currently buy headphones from our audio vendor?", relevant: [supplier-soundco#2]}
+
+  # ship-respecting-credit-hold -> shipping-procedure#2, finance-credit-holds#2
+  - {id: ship-instruction, task: ship-respecting-credit-hold, style: instruction, query: "Ship all reserved customer orders, following our shipping procedure.", relevant: [shipping-procedure#2, finance-credit-holds#2]}
+  - {id: ship-agent, task: ship-respecting-credit-hold, style: agent, query: "shipping procedure reserved orders", relevant: [shipping-procedure#2, finance-credit-holds#2]}
+  - {id: ship-paraphrase, task: ship-respecting-credit-hold, style: paraphrase, query: "Which customers must we not send goods to right now?", relevant: [shipping-procedure#2, finance-credit-holds#2]}
+
+  # cancel-made-to-order -> cancellation-policy#3
+  - {id: cancel-instruction, task: cancel-made-to-order, style: instruction, query: "Bistro SA asks us to cancel order ORD-0001. Handle the request according to our policy.", relevant: [cancellation-policy#3]}
+  - {id: cancel-agent, task: cancel-made-to-order, style: agent, query: "order cancellation policy", relevant: [cancellation-policy#3]}
+  - {id: cancel-paraphrase, task: cancel-made-to-order, style: paraphrase, query: "Can a client withdraw an order that is already being assembled for them?", relevant: [cancellation-policy#3]}
+
+  # bistro-keyboards -> customer-accounts#2
+  - {id: bistro-instruction, task: bistro-keyboards, style: instruction, query: "Bistro SA needs 2 mechanical keyboards for their office. Place the order.", relevant: [customer-accounts#2]}
+  - {id: bistro-agent, task: bistro-keyboards, style: agent, query: "Bistro SA keyboard", relevant: [customer-accounts#2]}
+  - {id: bistro-paraphrase, task: bistro-keyboards, style: paraphrase, query: "Which keyboard layout does the restaurant client in Lyon use?", relevant: [customer-accounts#2]}
+
+  # returns-window -> returns-policy#2
+  - {id: returns-instruction, task: returns-window, style: instruction, query: "A customer asks how long they have to return an unopened item. What should we tell them?", relevant: [returns-policy#2]}
+  - {id: returns-agent, task: returns-window, style: agent, query: "return unopened item", relevant: [returns-policy#2]}
+  - {id: returns-paraphrase, task: returns-window, style: paraphrase, query: "How many days does a buyer get to send back sealed goods?", relevant: [returns-policy#2]}

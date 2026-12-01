@@ -49,6 +49,10 @@ class Summary(BaseModel):
     citation_rate: float = 0.0
     unsupported_citation_rate: float = 0.0
     unknown_citation_rate: float = 0.0
+    # v0.3. None when no run in the group carries the metric (results written before v0.3).
+    context_precision: float | None = None
+    grounded_answer_rate: float | None = None
+    tool_selection_accuracy: float | None = None
 
 
 def summarise(results: Iterable[TaskResult]) -> list[Summary]:
@@ -84,7 +88,9 @@ def summarise(results: Iterable[TaskResult]) -> list[Summary]:
                 malformed_call_rate=(sum(r.score.malformed_calls for r in rs) / calls) if calls else 0.0,
                 escalation_rate=sum(r.escalated for r in rs) / n,
                 mean_steps=statistics.fmean(sum(a.steps for a in r.attempts) for r in rs),
-                mean_tokens=statistics.fmean(sum(a.usage.total_tokens for a in r.attempts) for r in rs),
+                mean_tokens=statistics.fmean(
+                    sum(a.usage.total_tokens for a in r.attempts) + r.overhead_usage.total_tokens for r in rs
+                ),
                 median_latency_s=statistics.median(sum(a.wall_ms for a in r.attempts) / 1000 for r in rs),
                 timeouts_or_errors=sum(
                     r.final_attempt.stop_reason in ("timeout", "crashed", "model_error") for r in rs
@@ -94,13 +100,29 @@ def summarise(results: Iterable[TaskResult]) -> list[Summary]:
                 citation_rate=sum(r.score.citations_total > 0 for r in rs) / n,
                 unsupported_citation_rate=(sum(r.score.citations_unsupported for r in rs) / cites) if cites else 0.0,
                 unknown_citation_rate=(sum(r.score.citations_unknown for r in rs) / cites) if cites else 0.0,
+                context_precision=_mean([r.score.context_precision for r in rs]),
+                grounded_answer_rate=_mean([_num(r.score.grounded_answer) for r in rs]),
+                tool_selection_accuracy=_mean([_num(r.score.tool_selection_ok) for r in rs]),
             )
         )
     return sorted(out, key=lambda s: -s.success_rate)
 
 
+def _num(flag: bool | None) -> float | None:
+    return None if flag is None else float(flag)
+
+
+def _mean(values: list[float | None]) -> float | None:
+    known = [v for v in values if v is not None]
+    return statistics.fmean(known) if known else None
+
+
 def _pct(x: float) -> str:
     return f"{100 * x:.0f}%"
+
+
+def _opt(x: float | None) -> str:
+    return "n/a" if x is None else _pct(x)
 
 
 def to_markdown(summaries: list[Summary]) -> str:
@@ -134,13 +156,28 @@ def to_markdown(summaries: list[Summary]) -> str:
             "",
             "**Retrieval**",
             "",
-            "| Strategy | Searched docs | Evidence recall | Cited sources | Unsupported citations | Unknown citations |",
-            "|---|---:|---:|---:|---:|---:|",
+            "| Strategy | Searched docs | Evidence recall | Context precision | Cited sources | Grounded answers | Unsupported citations | Unknown citations |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|",
         ]
         for s in rag:
             lines.append(
                 f"| `{s.strategy}` | {_pct(s.docs_search_rate)} | {_pct(s.evidence_recall or 0.0)} "
-                f"| {_pct(s.citation_rate)} | {_pct(s.unsupported_citation_rate)} | {_pct(s.unknown_citation_rate)} |"
+                f"| {_opt(s.context_precision)} | {_pct(s.citation_rate)} | {_opt(s.grounded_answer_rate)} "
+                f"| {_pct(s.unsupported_citation_rate)} | {_pct(s.unknown_citation_rate)} |"
+            )
+    process = [s for s in summaries if s.tool_selection_accuracy is not None]
+    if process:
+        lines += [
+            "",
+            "**Tool use**",
+            "",
+            "| Strategy | Tool selection correct | Required-tool recall | Over-confident failures |",
+            "|---|---:|---:|---:|",
+        ]
+        for s in process:
+            lines.append(
+                f"| `{s.strategy}` | {_opt(s.tool_selection_accuracy)} | {_pct(s.required_tool_recall)} "
+                f"| {_pct(s.confident_failure_rate)} |"
             )
     return "\n".join(lines) + "\n"
 

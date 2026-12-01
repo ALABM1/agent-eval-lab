@@ -11,10 +11,11 @@ import json
 import time
 from typing import Any
 
+from agent_eval_lab import tracing
 from agent_eval_lab.llm import ChatModel, ModelError
 from agent_eval_lab.tasks import Task
 from agent_eval_lab.toolsession import ToolSession
-from agent_eval_lab.trajectory import Attempt, ToolCallRecord
+from agent_eval_lab.trajectory import Attempt, ToolCallRecord, Usage
 
 SYSTEM_PROMPT = """You are an operations agent for an electronics warehouse. You act only through the tools provided.
 
@@ -89,6 +90,7 @@ class ReActAgent:
             {"role": "user", "content": task.instruction.strip()},
         ]
         try:
+            await self._prelude(task, tools, attempt, messages)
             for step in range(1, task.max_steps + 1):
                 attempt.steps = step
                 turn = await self.model.complete(messages, tool_defs)
@@ -141,6 +143,10 @@ class ReActAgent:
         finally:
             attempt.wall_ms = (time.perf_counter() - started) * 1000
 
+    async def _prelude(self, task: Task, tools: ToolSession, attempt: Attempt, messages: list[dict[str, Any]]) -> None:
+        """Hook run before the first model call (no-op for plain ReAct)."""
+        return None
+
     @staticmethod
     async def _execute(step: int, name: str, raw_args: str, tools: ToolSession) -> tuple[ToolCallRecord, str]:
         try:
@@ -155,11 +161,109 @@ class ReActAgent:
         if not tools.has_tool(name):
             msg = f"Unknown tool '{name}'. Use one of the tools you were given."
             return ToolCallRecord(step=step, name=name, args=args, ok=False, result=msg), msg
-        ok, text, latency = await tools.call(name, args)
+        with tracing.span("retrieval" if name == "search_docs" else "tool", name, step=step) as sp:
+            ok, text, latency = await tools.call(name, args)
+            sp["ok"] = ok
+            if not ok:
+                sp["error"] = text[:200]
         record = ToolCallRecord(
             step=step, name=name, args=args, ok=ok, result=text[:RESULT_PREVIEW], latency_ms=round(latency, 2)
         )
         return record, text
+
+
+class RetrieveThenActAgent(ReActAgent):
+    """Fixed retrieval step, then free tool use: before the model's first turn, ``search_docs``
+    is called with the task instruction and the result is placed in the conversation as if the
+    agent had called it (recorded as step 0 in the trajectory). This removes the agent's
+    decision to search, which the v0.2 runs showed small models rarely take."""
+
+    strategy = "retrieve-then-act"
+
+    def __init__(self, model: ChatModel, *args: Any, k: int = 4, **kwargs: Any) -> None:
+        super().__init__(model, *args, **kwargs)
+        self.k = k
+
+    async def _prelude(self, task: Task, tools: ToolSession, attempt: Attempt, messages: list[dict[str, Any]]) -> None:
+        if not tools.has_tool("search_docs"):
+            return
+        args = json.dumps({"query": " ".join(task.instruction.split()), "k": self.k})
+        record, reply = await self._execute(0, "search_docs", args, tools)
+        attempt.tool_calls.append(record)
+        messages.append(
+            {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [
+                    {
+                        "id": "forced_search_0",
+                        "type": "function",
+                        "function": {"name": "search_docs", "arguments": args},
+                    }
+                ],
+            }
+        )
+        messages.append({"role": "tool", "tool_call_id": "forced_search_0", "content": reply})
+
+
+VERIFIER_PROMPT = """You review the work of a warehouse operations agent before it is accepted.
+You get the user's request, the company rules found in the documents, the state-changing actions the agent took, and its final answer.
+Decide whether the actions and the answer comply with the request and with the rules. Check quantities, minimums, multiples, caps, suspensions, holds and customer requirements.
+Reply with one JSON object and nothing else: {"compliant": true or false, "critique": "<one or two sentences: what is wrong and what the correct action is>"}"""
+
+
+def parse_verdict(text: str) -> tuple[bool, str] | None:
+    """``(compliant, critique)`` from the verifier's reply, or None when it is not parseable."""
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end <= start:
+        return None
+    try:
+        data = json.loads(text[start : end + 1])
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("compliant"), bool):
+        return None
+    return data["compliant"], str(data.get("critique", "")).strip()
+
+
+def describe_actions(attempt: Attempt) -> str:
+    """The trajectory as the verifier sees it: successful state-changing calls and the answer."""
+    reads = {"search_docs", "submit_report"}
+    lines = [
+        f"- {c.name}({json.dumps(c.args, sort_keys=True)})"
+        for c in attempt.tool_calls
+        if c.ok and c.name not in reads and not c.name.startswith(("get_", "list_", "search_"))
+    ]
+    actions = "\n".join(lines) if lines else "- (no state change)"
+    return f"Actions:\n{actions}\n\nFinal answer:\n{attempt.final_text or '(none)'}"
+
+
+async def verify_attempt(
+    task: Task, attempt: Attempt, tools: ToolSession, verifier: ChatModel, k: int = 4
+) -> tuple[bool | None, str, Usage]:
+    """Ask a verifier model whether ``attempt`` follows the request and the documented rules.
+
+    Returns ``(compliant, critique, usage)``. ``compliant`` is None when the reply could not be
+    parsed. The verifier's own ``search_docs`` call is not added to the attempt's trajectory, so
+    scoring of the attempt is unchanged."""
+    rules = "(no company documents available)"
+    if tools.has_tool("search_docs"):
+        ok, text, _ = await tools.call("search_docs", {"query": " ".join(task.instruction.split()), "k": k})
+        rules = text[:RESULT_PREVIEW] if ok else rules
+    turn = await verifier.complete(
+        [
+            {"role": "system", "content": VERIFIER_PROMPT},
+            {
+                "role": "user",
+                "content": f"Request:\n{task.instruction.strip()}\n\nCompany rules found:\n{rules}\n\n{describe_actions(attempt)}",
+            },
+        ],
+        [],
+    )
+    verdict = parse_verdict(turn.content)
+    if verdict is None:
+        return None, turn.content.strip()[:300], turn.usage
+    return verdict[0], verdict[1], turn.usage
 
 
 def _build_langgraph_agent(chat_model: Any, lc_tools: list[Any], system_prompt: str) -> Any:

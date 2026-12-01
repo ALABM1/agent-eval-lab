@@ -63,6 +63,53 @@ In `bm25` mode the fusion step is skipped. In `none` mode the `search_docs` tool
 registered at all, so the agent cannot even try. The retriever is read-only and shared by all
 sandboxes of a run; `prepare()` embeds the corpus once, before the first task starts its clock.
 
+## Retrieval pipeline and strategies (v0.3)
+
+```mermaid
+flowchart LR
+    Q[query] --> QT[QueryTransformer<br/>identity or LLM rewrite]
+    QT --> SP[BM25Source<br/>plain or contextual]
+    QT --> DE[DenseSource<br/>plain or contextual]
+    SP --> F[RRF over every<br/>variant x source]
+    DE --> F
+    F --> RR[Reranker<br/>identity or MMR]
+    RR --> K[top k]
+    K --> T[search_docs tool]
+    K --> B[aelab retrieval-bench]
+```
+
+| Module | Responsibility |
+|---|---|
+| `pipeline.py` | Typed retrieval stages, `PipelineConfig` and presets, `build_pipeline`. The `Retriever` delegates to a pipeline when given one. |
+| `retrieval_eval.py` | Versioned query sets, recall, precision, hit rate, MRR and nDCG at k, Markdown and JSON. |
+| `evalsets/` | `warehouse-docs-queries-v1.yaml`. |
+| `agents.py` | Adds `RetrieveThenActAgent` and the verifier (`verify_attempt`). |
+| `runner.py` | Adds `ActVerify`, bounded concurrency, the config hash and tracing per task. |
+| `tracing.py` | JSON-lines spans through context variables; `aelab trace`. |
+| `retry.py` | Backoff with full jitter on transient errors. |
+
+Strategy flow for `act-verify`:
+
+```mermaid
+sequenceDiagram
+    participant A as Actor (ReAct)
+    participant E1 as Sandbox 1
+    participant V as Verifier model
+    participant E2 as Sandbox 2
+    A->>E1: tool calls, report
+    V->>E1: search_docs(instruction) (not scored)
+    V-->>V: compliant? critique
+    alt compliant and self-check passes
+        E1-->>A: scored as is
+    else objection
+        A->>E2: retry with the critique appended
+        E2-->>A: scored
+    end
+```
+
+The reasons, trade-offs and rejected options are in [architecture-review.md](architecture-review.md)
+and the ADRs in [adr/](adr/).
+
 ## Design decisions
 
 **Deterministic scoring, no LLM judge.** Success is a set of assertions on the final state and

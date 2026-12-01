@@ -1,6 +1,27 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.3.0 (unreleased)
+
+Evaluation-driven agentic RAG. Design notes: [docs/architecture-review.md](docs/architecture-review.md) and [docs/adr/](docs/adr/).
+
+- `pipeline.py`: composable retrieval with typed stages (`CandidateSource`, `Reranker`,
+  `QueryTransformer`, RRF fusion): BM25 and dense sources over plain or contextual passage text
+  (title and section prefixed), MMR reranking, LLM query rewriting. Presets `bm25` and `hybrid`
+  reproduce the 0.2 modes exactly. `aelab run --pipeline <preset>`.
+- `aelab retrieval-bench` and `retrieval_eval.py`: retrieval scored alone on the versioned query set
+  `evalsets/warehouse-docs-queries-v1.yaml` (27 queries, three styles): recall, precision, hit rate,
+  MRR and nDCG at k.
+- Strategies `retrieve-then-act` (forced first search) and `act-verify` (verifier model plus one
+  corrected retry), on the existing `Strategy` protocol and the unchanged scorer.
+- Metrics: context precision, grounded answers, tool-selection correctness; verifier tokens counted
+  as `overhead_usage`. New "Tool use" table in reports.
+- Observability: `traces.jsonl` with model, tool, retrieval and retry spans; `aelab trace`; `run.json`
+  gains a config hash, the concurrency setting and Ollama model digests.
+- Robustness: explicit retry policy (exponential backoff, full jitter, transient errors only) in
+  place of the SDK's hidden retries; `aelab run --concurrency n`; atomic, retried embedding-cache writes.
+- Results written by 0.1 and 0.2 still load and render (new fields have defaults).
+
+## 0.2.0 (2026-11-30)
 
 Retrieval-augmented tasks.
 

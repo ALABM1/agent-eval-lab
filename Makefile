@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test check validate bench bench-rag docker
+.PHONY: install lint format typecheck test check validate bench bench-rag bench-retrieval bench-strategies docker
 
 install:      ## Install with all extras and dev tools
 	uv sync --all-extras
@@ -29,3 +29,9 @@ bench-rag:    ## Retrieval benchmark: none vs bm25 vs hybrid on warehouse-policy
 
 docker:
 	docker build -t agent-eval-lab .
+
+bench-retrieval:  ## Retrieval pipelines alone on the versioned query set (needs nomic-embed-text)
+	uv run aelab retrieval-bench --output results/retrieval/README.md --json results/retrieval/per-query.json
+
+bench-strategies: ## retrieve-then-act and act-verify on warehouse-policy-v1 (local Ollama models)
+	bash scripts/run_strategy_benchmark.sh llama3.2-3b qwen2.5-7b

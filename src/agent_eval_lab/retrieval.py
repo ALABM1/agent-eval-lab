@@ -352,9 +352,27 @@ class EmbeddingCache:
         if missing:
             for text, vec in zip(missing, await embedder.embed(missing, kind), strict=True):
                 table[self.key(kind, text)] = vec
-            self.directory.mkdir(parents=True, exist_ok=True)
-            self._file(embedder.name).write_text(json.dumps(table), encoding="utf-8")
+            self._persist(embedder.name, table)
         return [table[self.key(kind, t)] for t in texts]
+
+    def _persist(self, embedder: str, table: dict[str, list[float]]) -> None:
+        """Atomic write (temp file + replace), retried: on Windows a scanner or another reader can
+        hold the file for a moment, and a half-written cache would poison every later run."""
+        import time as _time
+
+        self.directory.mkdir(parents=True, exist_ok=True)
+        target = self._file(embedder)
+        tmp = target.with_suffix(f".{os.getpid()}.tmp")
+        for attempt in range(5):
+            try:
+                tmp.write_text(json.dumps(table), encoding="utf-8")
+                os.replace(tmp, target)
+                return
+            except OSError:
+                if attempt == 4:
+                    tmp.unlink(missing_ok=True)
+                    raise
+                _time.sleep(0.2 * 2**attempt)
 
 
 # ----------------------------------------------------------------------------- fusion
@@ -376,9 +394,23 @@ class Hit:
     score: float
 
 
+class SearchPipeline(Protocol):
+    """A composed retrieval pipeline (see :mod:`agent_eval_lab.pipeline`)."""
+
+    name: str
+
+    async def prepare(self) -> None: ...
+
+    async def search(self, query: str, k: int = 4) -> list[Hit]: ...
+
+
 class Retriever:
     """Search a corpus in one of three modes. Read-only, so one instance is shared by every
-    sandbox of a run. ``prepare()`` embeds the corpus once (hybrid only, cached on disk)."""
+    sandbox of a run. ``prepare()`` embeds the corpus once (hybrid only, cached on disk).
+
+    With a ``pipeline`` (v0.3), searches are delegated to it and runs are labelled with the
+    pipeline name instead of the mode; ``mode`` must then be ``bm25`` or ``hybrid`` (any
+    enabled mode), and only says that the ``search_docs`` tool is exposed."""
 
     def __init__(
         self,
@@ -390,8 +422,12 @@ class Retriever:
         corpus: str = "custom",
         rrf_k: int = 60,
         candidates: int = 20,
+        pipeline: SearchPipeline | None = None,
     ) -> None:
-        if mode == "hybrid" and embedder is None:
+        self.pipeline = pipeline
+        if pipeline is not None and mode == "none":
+            raise ValueError("a retrieval pipeline needs an enabled mode")
+        if mode == "hybrid" and embedder is None and pipeline is None:
             raise ValueError("hybrid retrieval needs an embedder")
         ids = [p.id for p in passages]
         if len(ids) != len(set(ids)):
@@ -421,6 +457,11 @@ class Retriever:
         return self.mode != "none"
 
     @property
+    def label(self) -> str:
+        """Name used in run labels: the mode (v0.2), or the pipeline name (v0.3)."""
+        return self.pipeline.name if self.pipeline is not None else self.mode
+
+    @property
     def ids(self) -> set[str]:
         return set(self._by_id)
 
@@ -434,9 +475,13 @@ class Retriever:
             "passages": len(self.passages),
             "documents": len({p.doc_id for p in self.passages}),
             "embedder": self.embedder.name if self.embedder and self.mode == "hybrid" else None,
+            "pipeline": self.pipeline.name if self.pipeline is not None else None,
         }
 
     async def prepare(self) -> None:
+        if self.pipeline is not None:
+            await self.pipeline.prepare()
+            return
         if self.mode == "hybrid" and self._doc_vectors is None:
             assert self.embedder is not None
             texts = [p.indexed_text for p in self.passages]
@@ -446,6 +491,8 @@ class Retriever:
         if not query.strip():
             raise ValueError("query must not be empty")
         k = max(1, k)
+        if self.pipeline is not None:
+            return await self.pipeline.search(query, k)
         lexical = self._bm25.rank(query, self.candidates)
         if self.mode != "hybrid":
             return [Hit(self.passages[i], round(s, 4)) for i, s in lexical[:k]]
