@@ -6,7 +6,7 @@
   <a href="https://github.com/ALABM1/agent-eval-lab/actions/workflows/ci.yml"><img src="https://github.com/ALABM1/agent-eval-lab/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white" alt="Python 3.11 and 3.12">
   <img src="https://img.shields.io/badge/mypy-strict-2a6db2" alt="mypy strict">
-  <img src="https://img.shields.io/badge/tests-202%20passing-12b76a" alt="202 tests">
+  <img src="https://img.shields.io/badge/tests-209%20passing-12b76a" alt="209 tests">
   <img src="https://img.shields.io/badge/MCP-server%20%2B%20client-6941c6" alt="MCP">
   <img src="https://img.shields.io/badge/local%20models-Ollama-000000?logo=ollama&logoColor=white" alt="Ollama">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
@@ -39,7 +39,7 @@ Agents that act on real systems fail in two ways. They get the task wrong, and, 
 | **Agentic RAG** | 20 company documents, 73 passages, reached through a `search_docs` MCP tool. Retrieval is a composable pipeline (BM25, dense embeddings, contextual indexing, RRF, MMR, query rewriting), measured alone and inside the agent loop. |
 | **Claim verification** | Agents end with a structured report of the state changes they made and the passages they cite. Each claim is matched against the tool log. Unsupported claims, unreported changes and confident failures are first-class metrics. |
 | **Four agent strategies** | A native ReAct loop (plus LangGraph's prebuilt agent), a cascade router with an inference-time self-check, retrieve-then-act, and act-verify with one corrected retry. |
-| **Engineering** | Typed end to end (`mypy --strict`), 202 tests that need no model or GPU, CI on Python 3.11 and 3.12, Docker image, reproducible benchmark scripts, per-call traces, retries with backoff, one isolated sandbox per attempt. |
+| **Engineering** | Typed end to end (`mypy --strict`), 209 tests that need no model or GPU, CI on Python 3.11 and 3.12, Docker image, reproducible benchmark scripts, per-call traces, retries with backoff, one isolated sandbox per attempt. |
 
 ## Architecture
 
@@ -140,6 +140,17 @@ Dense retrieval alone is the best configuration on this corpus, and fusing it wi
 <p align="center"><img src="docs/figures/baseline.svg" alt="Success with 95 percent intervals for three baseline strategies" width="100%"></p>
 
 The baseline comparison is about how models fail, not only how often. qwen3-4b writes its reasoning as plain text instead of calling a tool in 8 of its 9 failures, llama3.2-3b stops early and answers in text, and the cascade's self-check let one wrong answer through. The trajectories behind each number are in [`results/`](results/), and the analysis is in the next section.
+
+### Scaling up: hosted models
+
+<p align="center"><img src="docs/figures/hosted.svg" alt="Success of local and hosted models on the baseline and on document-dependent tasks" width="100%"></p>
+
+The same suites and scoring, run through OpenAI-compatible APIs on NVIDIA NIM and Groq (`bash scripts/run_hosted_benchmark.sh`, raw runs and the full table in [results/hosted/](results/hosted/README.md)). The document-dependent suite was run three times per task, so each NIM configuration has 27 runs instead of 9.
+
+- **Forced retrieval helps the 4B model a lot and the 30B model a little.** nemotron-bolt-4b goes from 30% (95% interval 16% to 48%) to 78% (59% to 89%), and its confident failures fall from 70% to 22%. nemotron-lightning-30b goes from 63% to 70%, with overlapping intervals. The direction matches the local qwen2.5-7b result (22% to 67%). A plausible reading is that the effect is smaller for models that already search more often on their own, but this was not tested.
+- **Forced retrieval does not always save tokens.** It costs 20% more tokens with bolt-4b (7,321 to 8,816 per task) and 19% fewer with lightning-30b (15,540 to 12,588).
+- **Hosted and local scores are not like for like.** The hosted models are served by the providers with their own settings, while the local ones run quantized in Ollama with an 8k context, so the gap between nemotron-bolt-4b (95% on the baseline) and qwen3-4b (59%) mixes model quality and serving.
+- **Groq results are incomplete and should not be cited.** The free tier allows 8,000 tokens per minute, and 23 of the 80 Groq runs ended in a rate-limit error even after the retry policy was changed to wait as long as the server asks. The scores are shown in the chart for completeness and are lower bounds.
 
 ## Detailed results
 
@@ -471,8 +482,8 @@ src/agent_eval_lab/
 
 ## Limits and next steps
 
-- **Small samples.** The document-dependent suite has 9 tasks and one run per task, so the confidence intervals are wide and several of them overlap. The retrieve-then-act result is the clearest effect measured so far, and it needs repeated runs (`aelab run --repeats 3`) to be established.
-- **Small local models only.** Published results use llama3.2-3b, qwen3-4b and qwen2.5-7b on a 4 GB GPU. Any OpenAI-compatible endpoint is supported, but no hosted-model results are published yet.
+- **Small suites.** The document-dependent suite has 9 tasks. The local runs use one run per task, so their intervals are wide and several overlap. The hosted NIM runs use three repeats (27 runs per configuration), which supports the direction of the retrieve-then-act effect but not its size on stronger models.
+- **Few models, and incomplete hosted coverage.** Results cover three small local models and two NVIDIA NIM models. Groq models were run but are limited by the free-tier rate limit, so their results are not conclusions. Larger hosted models and a paid tier were not tested.
 - **Retrieval and agent results use different presets.** The agent runs use the v0.2 `bm25` preset so they stay comparable with v0.2, while the retrieval benchmark suggests `dense-plain` retrieves better. Combining `dense-plain` with retrieve-then-act, on more tasks and with repeats, is the next experiment.
 - **A small benchmark for retrieval.** 27 queries over 73 passages. A stronger query rewriter than the 3B model used here may behave differently, and this was not tested.
 - **The verifier shares the actor's model** in the published act-verify runs. A stronger or independent verifier was not tested.
@@ -480,7 +491,7 @@ src/agent_eval_lab/
 ## Development
 
 ```bash
-make check     # ruff, mypy --strict, suite validation, 202 tests (no model needed)
+make check     # ruff, mypy --strict, suite validation, 209 tests (no model needed)
 make figures   # rebuild the README charts from results/
 ```
 

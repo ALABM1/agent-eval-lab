@@ -24,7 +24,41 @@ models:
     max_tokens: 1024
     timeout_s: 600
 
-  # Hosted examples (uncomment and export the key):
+  # Hosted models. The key is read from the environment variable named in api_key_env, never from this file.
+  # Model ids change over time: list what your key can use, then check one with `aelab doctor --model <name>`.
+  # Groq (https://console.groq.com): GROQ_API_KEY. gpt-oss models reason before answering, so reasoning is kept low.
+  - name: groq-gpt-oss-20b
+    model: openai/gpt-oss-20b
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    extra_body: {reasoning_effort: low}
+    max_tokens: 2048
+    timeout_s: 120
+
+  - name: groq-gpt-oss-120b
+    model: openai/gpt-oss-120b
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    extra_body: {reasoning_effort: low}
+    max_tokens: 2048
+    timeout_s: 120
+
+  # NVIDIA NIM (https://build.nvidia.com): NVIDIA_API_KEY
+  - name: nim-nemotron-bolt-4b
+    model: nvidia/nemotron-3.5-bolt-e4b
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key_env: NVIDIA_API_KEY
+    max_tokens: 1024
+    timeout_s: 120
+
+  - name: nim-nemotron-lightning-30b
+    model: nvidia/nemotron-3.5-lightning-30b-a3b
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key_env: NVIDIA_API_KEY
+    max_tokens: 1024
+    timeout_s: 120
+
+  # Other hosted examples (uncomment and export the key):
   # - name: gpt-4.1-mini
   #   model: gpt-4.1-mini
   #   base_url: https://api.openai.com/v1

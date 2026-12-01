@@ -11,6 +11,11 @@ Evaluation-driven agentic RAG. Design notes: [docs/architecture-review.md](docs/
 - `aelab retrieval-bench` and `retrieval_eval.py`: retrieval scored alone on the versioned query set
   `evalsets/warehouse-docs-queries-v1.yaml` (27 queries, three styles): recall, precision, hit rate,
   MRR and nDCG at k.
+- Hosted-model benchmark: `scripts/run_hosted_benchmark.sh`, four hosted models in `configs/models.yaml`
+  (NVIDIA NIM and Groq, keys read from `NVIDIA_API_KEY` and `GROQ_API_KEY`), results in `results/hosted/`
+  and a README figure. Groq runs are limited by its free-tier rate limit.
+- Retry: the delay now honours the server's `Retry-After` header or "try again in Ns" message, capped at
+  90 s, after Groq's token-per-minute limit exposed retries that returned too early. 7 new tests (209 total).
 - Strategies `retrieve-then-act` (forced first search) and `act-verify` (verifier model plus one
   corrected retry), on the existing `Strategy` protocol and the unchanged scorer.
 - Metrics: context precision, grounded answers, tool-selection correctness; verifier tokens counted

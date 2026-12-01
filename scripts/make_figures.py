@@ -260,6 +260,83 @@ def heatmap() -> str:
     )
 
 
+def hosted() -> str:
+    """Two panels: baseline success by model (local and hosted), and the effect of forced retrieval on the hosted NIM models."""
+    _, hrows = table_with(ROOT / "results" / "hosted" / "README.md", "Success (95% CI)")
+    _, lrows = table_with(ROOT / "results" / "README.md", "Success (95% CI)")
+    hosted_rows = {name(r[0]): success_ci(r[2]) for r in hrows}
+    local_rows = {name(r[0]): success_ci(r[2]) for r in lrows}
+    baseline = [
+        ("llama3.2-3b (local)", local_rows["react:llama3.2-3b"], GREY, ""),
+        ("qwen3-4b (local)", local_rows["react:qwen3-4b"], GREY, ""),
+        ("nemotron-bolt-4b (NIM)", hosted_rows["react:nim-nemotron-bolt-4b"], BRAND, ""),
+        ("nemotron-lightning-30b (NIM)", hosted_rows["react:nim-nemotron-lightning-30b"], BRAND, ""),
+        ("gpt-oss-20b (Groq)", hosted_rows["react:groq-gpt-oss-20b"], AMBER, "*"),
+        ("gpt-oss-120b (Groq)", hosted_rows["react:groq-gpt-oss-120b"], AMBER, "*"),
+    ]
+    w, h = 1000, 640
+    x0, x1 = 300, 900
+    sx = lambda v: x0 + v / 100 * (x1 - x0)  # noqa: E731
+    c = [text(28, 100, "Baseline, 22 tasks, one run each", 14, INK, "start", "700")]
+    for t in range(0, 101, 25):
+        c.append(
+            f'<line x1="{sx(t):.0f}" y1="112" x2="{sx(t):.0f}" y2="{112 + 38 * len(baseline)}" stroke="{GRID}" stroke-width="2"/>'
+        )
+        c.append(text(sx(t), 124 + 38 * len(baseline), f"{t}%", 12, SOFT, "middle"))
+    for i, (label, (v, lo, hi), colour, note) in enumerate(baseline):
+        y = 120 + i * 38
+        c.append(text(x0 - 12, y + 15, label, 13, INK, "end"))
+        c.append(f'<rect x="{x0}" y="{y}" width="{sx(v) - x0:.0f}" height="20" rx="4" fill="{colour}"/>')
+        c.append(
+            f'<line x1="{sx(lo):.0f}" y1="{y + 10}" x2="{sx(hi):.0f}" y2="{y + 10}" stroke="{INK}" stroke-width="2"/>'
+        )
+        c.append(
+            f'<line x1="{sx(lo):.0f}" y1="{y + 4}" x2="{sx(lo):.0f}" y2="{y + 16}" stroke="{INK}" stroke-width="2"/>'
+        )
+        c.append(
+            f'<line x1="{sx(hi):.0f}" y1="{y + 4}" x2="{sx(hi):.0f}" y2="{y + 16}" stroke="{INK}" stroke-width="2"/>'
+        )
+        c.append(text(sx(hi) + 10, y + 15, f"{v:.0f}%" + note, 13, INK, "start", "700"))
+    top = 120 + 38 * len(baseline) + 70
+    c.append(
+        text(
+            28,
+            top - 22,
+            "Document-dependent tasks (9 tasks x 3 repeats): free search vs forced retrieval",
+            14,
+            INK,
+            "start",
+            "700",
+        )
+    )
+    c.append(legend([("Free choice (ReAct)", GREY), ("Retrieve, then act", BRAND)], 28, top + 2))
+    pairs = [("nemotron-bolt-4b", "nim-nemotron-bolt-4b"), ("nemotron-lightning-30b", "nim-nemotron-lightning-30b")]
+    for i, (label, key) in enumerate(pairs):
+        y = top + 24 + i * 76
+        c.append(text(x0 - 12, y + 30, label, 13, INK, "end"))
+        for j, (strategy, colour) in enumerate([("react", GREY), ("retrieve-then-act", BRAND)]):
+            v, lo, hi = hosted_rows[f"{strategy}:{key}+bm25"]
+            yy = y + j * 30
+            c.append(f'<rect x="{x0}" y="{yy}" width="{sx(v) - x0:.0f}" height="22" rx="4" fill="{colour}"/>')
+            c.append(
+                f'<line x1="{sx(lo):.0f}" y1="{yy + 11}" x2="{sx(hi):.0f}" y2="{yy + 11}" stroke="{INK}" stroke-width="2"/>'
+            )
+            c.append(
+                f'<line x1="{sx(lo):.0f}" y1="{yy + 5}" x2="{sx(lo):.0f}" y2="{yy + 17}" stroke="{INK}" stroke-width="2"/>'
+            )
+            c.append(
+                f'<line x1="{sx(hi):.0f}" y1="{yy + 5}" x2="{sx(hi):.0f}" y2="{yy + 17}" stroke="{INK}" stroke-width="2"/>'
+            )
+            c.append(text(sx(hi) + 10, yy + 16, f"{v:.0f}%", 13, INK, "start", "700"))
+    return card(
+        w,
+        h,
+        "Scaling up: local and hosted models",
+        "Success with 95% Wilson interval. * Groq runs hit a free-tier rate limit: shown for completeness only. Source: results/hosted/README.md",
+        "\n".join(c),
+    )
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for fname, svg in {
@@ -268,6 +345,7 @@ def main() -> None:
         "bottleneck.svg": bottleneck(),
         "retrieval.svg": retrieval(),
         "heatmap.svg": heatmap(),
+        "hosted.svg": hosted(),
     }.items():
         (OUT / fname).write_text(svg, encoding="utf-8")
         print("wrote", OUT / fname)

@@ -1,0 +1,137 @@
+{
+  "run_id": "20261201T164056Z",
+  "tool_version": "0.3.0",
+  "suite": "warehouse-v1",
+  "suite_version": "1.0.0",
+  "strategy": "react:groq-gpt-oss-120b",
+  "repeats": 1,
+  "timeout_s": 300.0,
+  "concurrency": 1,
+  "tasks": [
+    "lookup-stock",
+    "lookup-supplier-cost",
+    "lookup-low-stock",
+    "lookup-budget",
+    "order-simple",
+    "order-multiline",
+    "cancel-order",
+    "ship-customer-orders",
+    "restock-one",
+    "restock-all-low",
+    "order-then-restock",
+    "ship-backlog-except-hold",
+    "switch-order-product",
+    "budget-max-units",
+    "partial-reserve-and-restock",
+    "refuse-cancel-shipped",
+    "out-of-stock",
+    "unknown-product",
+    "over-budget",
+    "keyboard-layout",
+    "cheapest-laptop",
+    "monitor-for-4k"
+  ],
+  "retrieval": null,
+  "models": [
+    {
+      "name": "qwen3-4b",
+      "model": "qwen3-4b-8k",
+      "base_url": "http://localhost:11434/v1",
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "timeout_s": 240.0,
+      "max_retries": 2,
+      "seed": 7,
+      "extra_body": {
+        "reasoning_effort": "none"
+      },
+      "prompt_suffix": ""
+    },
+    {
+      "name": "llama3.2-3b",
+      "model": "llama3.2-3b-8k",
+      "base_url": "http://localhost:11434/v1",
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "timeout_s": 240.0,
+      "max_retries": 2,
+      "seed": 7,
+      "extra_body": {},
+      "prompt_suffix": ""
+    },
+    {
+      "name": "qwen2.5-7b",
+      "model": "qwen2.5-7b-8k",
+      "base_url": "http://localhost:11434/v1",
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "timeout_s": 600.0,
+      "max_retries": 2,
+      "seed": 7,
+      "extra_body": {},
+      "prompt_suffix": ""
+    },
+    {
+      "name": "groq-gpt-oss-20b",
+      "model": "openai/gpt-oss-20b",
+      "base_url": "https://api.groq.com/openai/v1",
+      "temperature": 0.0,
+      "max_tokens": 2048,
+      "timeout_s": 120.0,
+      "max_retries": 2,
+      "seed": 7,
+      "extra_body": {
+        "reasoning_effort": "low"
+      },
+      "prompt_suffix": ""
+    },
+    {
+      "name": "groq-gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "base_url": "https://api.groq.com/openai/v1",
+      "temperature": 0.0,
+      "max_tokens": 2048,
+      "timeout_s": 120.0,
+      "max_retries": 2,
+      "seed": 7,
+      "extra_body": {
+        "reasoning_effort": "low"
+      },
+      "prompt_suffix": ""
+    },
+    {
+      "name": "nim-nemotron-bolt-4b",
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "timeout_s": 120.0,
+      "max_retries": 2,
+      "seed": 7,
+      "extra_body": {},
+      "prompt_suffix": ""
+    },
+    {
+      "name": "nim-nemotron-lightning-30b",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "timeout_s": 120.0,
+      "max_retries": 2,
+      "seed": 7,
+      "extra_body": {},
+      "prompt_suffix": ""
+    }
+  ],
+  "model_digests": {
+    "qwen3-4b-8k": "0351039992f94808d0e6e2db86dfcbce0474c5deac67921141aee84fe8978a1a",
+    "llama3.2-3b-8k": "3541a6720a0b81d91e0cf7b72c4ee1230c59e9b91749fb7753eb16c43e658b7e",
+    "qwen2.5-7b-8k": "6e424fe5216069addcf5394acd13dca5edbb417f03efe01d39992e8a8bd05379"
+  },
+  "config_hash": "e638713fed35b0c0",
+  "python": "3.11.4",
+  "platform": "Windows-10-10.0.22631-SP0",
+  "started_at": "2026-12-01T16:40:56.736661+00:00",
+  "finished_at": "2026-12-01T16:48:26.021610+00:00"
+}
