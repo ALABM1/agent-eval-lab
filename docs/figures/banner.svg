@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="240" viewBox="0 0 1000 240" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e1a73"/><stop offset="1" stop-color="#7f56d9"/></linearGradient></defs>
+<rect width="1000" height="240" rx="18" fill="url(#g)"/>
+<circle cx="900" cy="30" r="130" fill="#fff" fill-opacity="0.06"/><circle cx="830" cy="230" r="80" fill="#fff" fill-opacity="0.05"/>
+<text x="56" y="86" font-size="44" font-weight="800" fill="#fff">agent-eval-lab</text>
+<text x="56" y="124" font-size="19" fill="#fff" fill-opacity="0.9">Evaluation-driven agentic RAG: does the agent do what it says it did?</text>
+<rect x="56" y="168" width="96" height="32" rx="16" fill="#fff" fill-opacity="0.14" stroke="#fff" stroke-opacity="0.35"/>
+<text x="104" y="189" font-size="13.5" font-weight="600" fill="#fff" text-anchor="middle">MCP tools</text>
+<rect x="164" y="168" width="188" height="32" rx="16" fill="#fff" fill-opacity="0.14" stroke="#fff" stroke-opacity="0.35"/>
+<text x="258" y="189" font-size="13.5" font-weight="600" fill="#fff" text-anchor="middle">Deterministic scoring</text>
+<rect x="364" y="168" width="112" height="32" rx="16" fill="#fff" fill-opacity="0.14" stroke="#fff" stroke-opacity="0.35"/>
+<text x="420" y="189" font-size="13.5" font-weight="600" fill="#fff" text-anchor="middle">Agentic RAG</text>
+<rect x="488" y="168" width="165" height="32" rx="16" fill="#fff" fill-opacity="0.14" stroke="#fff" stroke-opacity="0.35"/>
+<text x="570" y="189" font-size="13.5" font-weight="600" fill="#fff" text-anchor="middle">Claim verification</text>
+<rect x="664" y="168" width="142" height="32" rx="16" fill="#fff" fill-opacity="0.14" stroke="#fff" stroke-opacity="0.35"/>
+<text x="735" y="189" font-size="13.5" font-weight="600" fill="#fff" text-anchor="middle">Cascade routing</text>
+</svg>

@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test check validate bench bench-rag bench-retrieval bench-strategies docker
+.PHONY: figures install lint format typecheck test check validate bench bench-rag bench-retrieval bench-strategies docker
 
 install:      ## Install with all extras and dev tools
 	uv sync --all-extras
@@ -35,3 +35,6 @@ bench-retrieval:  ## Retrieval pipelines alone on the versioned query set (needs
 
 bench-strategies: ## retrieve-then-act and act-verify on warehouse-policy-v1 (local Ollama models)
 	bash scripts/run_strategy_benchmark.sh llama3.2-3b qwen2.5-7b
+
+figures:      ## Rebuild the README figures from results/ (no model needed)
+	uv run python scripts/make_figures.py

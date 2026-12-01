@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="318" viewBox="0 0 1000 318" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="999" height="317" rx="14" fill="#ffffff" stroke="#d0d5dd"/>
+<text x="28" y="40" font-size="19" font-weight="700" fill="#1d2939">Where each strategy succeeds, by task category</text>
+<text x="28" y="62" font-size="13" fill="#667085">qwen2.5-7b on the document-dependent suite. Source: results/strategies/README.md</text>
+<text x="381.0" y="108.0" font-size="13" fill="#667085" text-anchor="middle" font-weight="600">constraint</text>
+<text x="491.0" y="108.0" font-size="13" fill="#667085" text-anchor="middle" font-weight="600">disambiguation</text>
+<text x="601.0" y="108.0" font-size="13" fill="#667085" text-anchor="middle" font-weight="600">infeasible</text>
+<text x="711.0" y="108.0" font-size="13" fill="#667085" text-anchor="middle" font-weight="600">long horizon</text>
+<text x="821.0" y="108.0" font-size="13" fill="#667085" text-anchor="middle" font-weight="600">lookup</text>
+<text x="316.0" y="150.0" font-size="13" fill="#1d2939" text-anchor="end" font-weight="400">retrieve-then-act:qwen2.5-7b</text>
+<rect x="330" y="122" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="0.70"/>
+<text x="381.0" y="150.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">67%</text>
+<rect x="440" y="122" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="0.10"/>
+<text x="491.0" y="150.0" font-size="15" fill="#1d2939" text-anchor="middle" font-weight="700">0%</text>
+<rect x="550" y="122" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="0.55"/>
+<text x="601.0" y="150.0" font-size="15" fill="#1d2939" text-anchor="middle" font-weight="700">50%</text>
+<rect x="660" y="122" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="1.00"/>
+<text x="711.0" y="150.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">100%</text>
+<rect x="770" y="122" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="1.00"/>
+<text x="821.0" y="150.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">100%</text>
+<text x="316.0" y="206.0" font-size="13" fill="#1d2939" text-anchor="end" font-weight="400">act-verify:qwen2.5-7b</text>
+<rect x="330" y="178" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="0.40"/>
+<text x="381.0" y="206.0" font-size="15" fill="#1d2939" text-anchor="middle" font-weight="700">33%</text>
+<rect x="440" y="178" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="0.10"/>
+<text x="491.0" y="206.0" font-size="15" fill="#1d2939" text-anchor="middle" font-weight="700">0%</text>
+<rect x="550" y="178" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="0.10"/>
+<text x="601.0" y="206.0" font-size="15" fill="#1d2939" text-anchor="middle" font-weight="700">0%</text>
+<rect x="660" y="178" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="0.55"/>
+<text x="711.0" y="206.0" font-size="15" fill="#1d2939" text-anchor="middle" font-weight="700">50%</text>
+<rect x="770" y="178" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="1.00"/>
+<text x="821.0" y="206.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">100%</text>
+<text x="316.0" y="262.0" font-size="13" fill="#1d2939" text-anchor="end" font-weight="400">react:qwen2.5-7b</text>
+<rect x="330" y="234" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="0.10"/>
+<text x="381.0" y="262.0" font-size="15" fill="#1d2939" text-anchor="middle" font-weight="700">0%</text>
+<rect x="440" y="234" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="1.00"/>
+<text x="491.0" y="262.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">100%</text>
+<rect x="550" y="234" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="0.10"/>
+<text x="601.0" y="262.0" font-size="15" fill="#1d2939" text-anchor="middle" font-weight="700">0%</text>
+<rect x="660" y="234" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="0.10"/>
+<text x="711.0" y="262.0" font-size="15" fill="#1d2939" text-anchor="middle" font-weight="700">0%</text>
+<rect x="770" y="234" width="102" height="44" rx="7" fill="#6941c6" fill-opacity="1.00"/>
+<text x="821.0" y="262.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">100%</text>
+</svg>

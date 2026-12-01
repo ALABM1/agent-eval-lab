@@ -1,23 +1,151 @@
-# agent-eval-lab
+<p align="center">
+  <img src="docs/figures/banner.svg" alt="agent-eval-lab: evaluation-driven agentic RAG" width="100%">
+</p>
 
-**Evaluate tool-calling AI agents on verifiable, multi-step business tasks over the Model Context Protocol (MCP), with or without retrieval over company documents (RAG), and check whether what an agent *reports* and *cites* matches what it *did* and *read*.**
+<p align="center">
+  <a href="https://github.com/ALABM1/agent-eval-lab/actions/workflows/ci.yml"><img src="https://github.com/ALABM1/agent-eval-lab/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white" alt="Python 3.11 and 3.12">
+  <img src="https://img.shields.io/badge/mypy-strict-2a6db2" alt="mypy strict">
+  <img src="https://img.shields.io/badge/tests-202%20passing-12b76a" alt="202 tests">
+  <img src="https://img.shields.io/badge/MCP-server%20%2B%20client-6941c6" alt="MCP">
+  <img src="https://img.shields.io/badge/local%20models-Ollama-000000?logo=ollama&logoColor=white" alt="Ollama">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
+</p>
 
-![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
-![mypy](https://img.shields.io/badge/mypy-strict-blue)
-![tests](https://img.shields.io/badge/tests-202%20passing-brightgreen)
-![License](https://img.shields.io/badge/license-MIT-green)
+<p align="center"><b>Evaluate tool-calling AI agents on verifiable, multi-step business tasks over the Model Context Protocol (MCP), with or without retrieval over company documents (RAG), and check whether what an agent <i>reports</i> and <i>cites</i> matches what it <i>did</i> and <i>read</i>.</b></p>
+
+<p align="center">
+  <a href="#why-this-project">Why</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#the-rag-pipeline">RAG pipeline</a> ·
+  <a href="#results-at-a-glance">Results</a> ·
+  <a href="#detailed-results">Detailed results</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#limits-and-next-steps">Limits</a> ·
+  <a href="docs/architecture-review.md">Architecture review</a> ·
+  <a href="docs/adr/">ADRs</a>
+</p>
+
+---
+
+## Why this project
 
 Agents that act on real systems fail in two ways. They get the task wrong, and, worse, they say they got it right. A demo hides both. agent-eval-lab measures both, on any OpenAI-compatible model, with scoring that needs no LLM judge.
 
-- **An MCP server with real business rules.** A warehouse (catalog, stock, orders, purchase budget) exposed as 10 typed MCP tools with read-only and destructive annotations. Orders are atomic, stock never goes negative, shipped orders cannot be cancelled, purchases cannot exceed the budget. It runs in-process for evaluation and over stdio for any MCP client.
-- **22 tasks with deterministic scoring.** From single lookups to long-horizon restocking, budget constraints, infeasible requests and ambiguous products. Success is a set of assertions on the final state and answer. Every task ships a reference solution that CI replays, and CI also proves that doing nothing fails every task.
-- **Retrieval-augmented tasks (v0.2).** A second suite where the right action depends on a rule that lives only in 20 company documents (supplier contracts, shipping, cancellation and returns policies), reached through a `search_docs` MCP tool. Three modes on identical tasks: no documents, BM25, and hybrid BM25 + embeddings fused with Reciprocal Rank Fusion. Evidence recall and citation faithfulness are scored from the tool log, still with no LLM judge.
-- **Agentic RAG evaluation (v0.3).** A composable retrieval pipeline (sparse, dense, contextual indexing, RRF, MMR, LLM query rewriting) scored alone on a versioned query set with recall, precision, MRR and nDCG; two agent architectures that target the measured bottleneck (forced retrieval before acting, and an inference-time verifier with one corrected retry); judge-free context-precision, grounding and tool-selection metrics; per-call traces and an experiment manifest.
-- **Claim verification.** Agents end with a structured report of the state changes they made. Each claim is matched against the tool log. Unsupported claims, unreported changes and confident failures are first-class metrics.
-- **Three strategies on identical environments.** A native ReAct loop, LangGraph's prebuilt ReAct agent, and a cascade router that tries a small model first and escalates only when an inference-time self-check fails.
-- **Built like a product.** Typed end to end (`mypy --strict`), 202 tests with no model or GPU needed, CI on Python 3.11 and 3.12, Docker image, reproducible benchmark script, partial trajectories kept on timeouts, one isolated sandbox per attempt.
+| | |
+|---|---|
+| **A real environment** | A warehouse (catalog, stock, orders, purchase budget) exposed as 10 typed MCP tools with read-only and destructive annotations. Orders are atomic, stock never goes negative, shipped orders cannot be cancelled, purchases cannot exceed the budget. |
+| **Verifiable tasks** | 22 tasks in `warehouse-v1`, 9 document-dependent tasks in `warehouse-policy-v1`. Success is a set of assertions on the final state. Every task ships a reference solution that CI replays, and CI also proves that doing nothing fails every task. |
+| **Agentic RAG** | 20 company documents, 73 passages, reached through a `search_docs` MCP tool. Retrieval is a composable pipeline (BM25, dense embeddings, contextual indexing, RRF, MMR, query rewriting), measured alone and inside the agent loop. |
+| **Claim verification** | Agents end with a structured report of the state changes they made and the passages they cite. Each claim is matched against the tool log. Unsupported claims, unreported changes and confident failures are first-class metrics. |
+| **Four agent strategies** | A native ReAct loop (plus LangGraph's prebuilt agent), a cascade router with an inference-time self-check, retrieve-then-act, and act-verify with one corrected retry. |
+| **Engineering** | Typed end to end (`mypy --strict`), 202 tests that need no model or GPU, CI on Python 3.11 and 3.12, Docker image, reproducible benchmark scripts, per-call traces, retries with backoff, one isolated sandbox per attempt. |
 
-## Results
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph RUN["aelab run"]
+        R["Runner<br/>fresh sandbox per attempt"]
+        S["Agent strategy<br/>react, cascade,<br/>retrieve-then-act, act-verify"]
+    end
+    subgraph ENV["Sandbox"]
+        MCP["MCP server<br/>10 typed tools + search_docs"]
+        D["Domain rules<br/>stock, orders, budget"]
+        RET["Retrieval pipeline<br/>20 documents, 73 passages"]
+    end
+    LLM["Any OpenAI-compatible model<br/>Ollama, vLLM, hosted APIs"]
+    SC["Scoring, no LLM judge<br/>final-state checks<br/>claims vs tool log<br/>retrieval metrics"]
+    OUT[("results.jsonl<br/>traces.jsonl<br/>summary.md")]
+
+    R --> S
+    S <--> LLM
+    S <-->|"tool calls"| MCP
+    MCP --> D
+    MCP --> RET
+    S -->|"report: answer, claims, sources"| SC
+    D -->|"final state"| SC
+    SC --> OUT
+```
+
+The design decisions (deterministic scoring, one sandbox per attempt, claim verification without ground truth, cascade routing, failures as data) are in [docs/architecture.md](docs/architecture.md). The audit that shaped v0.3, with the limits it found and the options it rejected, is in [docs/architecture-review.md](docs/architecture-review.md), and each decision is recorded as an [ADR](docs/adr/).
+
+## The RAG pipeline
+
+```mermaid
+flowchart LR
+    DOC["20 Markdown documents"] --> CH["Chunking<br/>73 passages with stable ids<br/>optional contextual headers"]
+    CH --> SP["Sparse index<br/>BM25"]
+    CH --> DE["Dense index<br/>nomic-embed-text, cached"]
+    Q["Query<br/>optional LLM rewrite"] --> SP
+    Q --> DE
+    SP --> F["Reciprocal Rank Fusion"]
+    DE --> F
+    F --> M["MMR<br/>remove near-duplicates"]
+    M --> T["search_docs tool<br/>top-k passages"]
+    T --> A["Agent"]
+    A --> REP["Report with cited passage ids"]
+    T -.->|"evidence recall,<br/>context precision"| EV["Judge-free metrics"]
+    REP -.->|"citation faithfulness,<br/>grounded answers"| EV
+```
+
+Every stage is optional and swappable by configuration, so a pipeline can be scored alone on a versioned query set (`aelab retrieval-bench`) and then plugged into the agent loop. Rules in the documents are *checked, not enforced*: the warehouse accepts a purchase order for 4 webcams, and only an agent that read the supplier contract orders 10. If the domain rejected the order, its error message would leak the rule and the agent could succeed without retrieving anything.
+
+### Four ways to act on the same tasks
+
+```mermaid
+flowchart TB
+    subgraph A["react"]
+        a1["Model chooses<br/>every tool call"]
+    end
+    subgraph B["cascade"]
+        b1["Small model first"] --> b2{"Self-check<br/>passes?"}
+        b2 -->|"no"| b3["Escalate to<br/>larger model"]
+        b2 -->|"yes"| b4["Done"]
+    end
+    subgraph C["retrieve-then-act"]
+        c1["Fixed first step:<br/>search_docs(request)"] --> c2["Agent acts<br/>with the rule in context"]
+    end
+    subgraph D["act-verify"]
+        d1["ReAct attempt"] --> d2{"Verifier and<br/>self-check"}
+        d2 -->|"objects"| d3["Fresh sandbox,<br/>one retry with critique"]
+        d2 -->|"accepts"| d4["Done"]
+    end
+```
+
+The verifier in act-verify only steers the agent. Scoring stays deterministic, and the verifier's tokens are counted in the cost. See [ADR 0003](docs/adr/0003-agentic-strategies-and-inference-time-verifier.md).
+
+## Results at a glance
+
+All runs use local models through Ollama on a 4 GB laptop GPU, temperature 0, one run per task. Every figure below is generated from the committed result tables by [`scripts/make_figures.py`](scripts/make_figures.py), so the charts cannot drift from the data.
+
+### The measured bottleneck is the decision to search
+
+<p align="center"><img src="docs/figures/bottleneck.svg" alt="Searched documents, success and confident failures for three strategies with qwen2.5-7b" width="100%"></p>
+
+With plain ReAct, qwen2.5-7b searched the documents in 2 of 9 tasks and succeeded in 2. Forcing one retrieval call before the first action raised the search rate to 9 of 9 and success to 6 of 9 (67%, 95% interval 35% to 88%), and lowered confident failures (runs that report success while the final state is wrong) from 78% to 33%, at lower token cost. A verifier that critiques the result after the fact helped less and cost twice the tokens. On llama3.2-3b the same change did nothing: it read the rule on every task and still did not apply it.
+
+### Retrieval, scored without an agent
+
+<p align="center"><img src="docs/figures/retrieval.svg" alt="Recall at 4 and MRR for nine retrieval pipelines" width="100%"></p>
+
+Dense retrieval alone is the best configuration on this corpus, and fusing it with BM25 costs recall on paraphrased queries. The v0.2 default (`hybrid`) was not the best choice, and an LLM query rewriter (3B) added seconds of latency without improving recall. These are findings from 27 queries over 73 passages, so gaps of a few points are within noise.
+
+### Where each strategy succeeds
+
+<p align="center"><img src="docs/figures/heatmap.svg" alt="Success by task category for three strategies with qwen2.5-7b" width="100%"></p>
+
+### Baseline on the 22 warehouse tasks
+
+<p align="center"><img src="docs/figures/baseline.svg" alt="Success with 95 percent intervals for three baseline strategies" width="100%"></p>
+
+The baseline comparison is about how models fail, not only how often. qwen3-4b writes its reasoning as plain text instead of calling a tool in 8 of its 9 failures, llama3.2-3b stops early and answers in text, and the cascade's self-check let one wrong answer through. The trajectories behind each number are in [`results/`](results/), and the analysis is in the next section.
+
+## Detailed results
+
+The tables below are generated by `aelab report` and `scripts/update_readme.py`, and the analysis below them refers to raw trajectories in `results/`.
+
+### Baseline tables (warehouse-v1)
 
 <!-- RESULTS:START -->
 Suite warehouse-v1 v1.0.0, one run per task, temperature 0, local inference with Ollama on a 4 GB laptop GPU (CPU/GPU split). Raw trajectories and failure details: [`cascade-llama-to-qwen`](results/cascade-llama-to-qwen/summary.md), [`llama3.2-3b`](results/llama3.2-3b/summary.md), [`qwen3-4b`](results/qwen3-4b/summary.md).
@@ -38,7 +166,7 @@ Suite warehouse-v1 v1.0.0, one run per task, temperature 0, local inference with
 
 <!-- RESULTS:END -->
 
-### What the failures show
+#### What the failures show
 
 The trajectories explain most of the gap. All numbers below come from the files in `results/`.
 
@@ -47,7 +175,7 @@ The trajectories explain most of the gap. All numbers below come from the files 
 - **The cascade escalated 21 of 22 tasks, and the self-check let one wrong answer through.** On `budget-max-units`, llama3.2-3b submitted a well-formed report with no unsupported claim but bought nothing, so the self-check accepted a failed task. Claim checks catch what an agent says it did, not what it forgot to do.
 - **One run per task is not enough at this scale.** The cascade's fallback is the same qwen3-4b agent on a fresh sandbox at temperature 0, yet 4 tasks that qwen3-4b passed alone failed as fallback (all hit the output limit). That run-to-run variance is why the cascade scores below qwen3-4b alone, and why the confidence intervals overlap. Repeated runs (`aelab run --repeats 3`) are the next step.
 
-## Retrieval-augmented tasks (v0.2)
+### Retrieval-augmented tasks (v0.2)
 
 In `warehouse-v1`, everything the agent needs is in the tools. Real operations also depend on rules written in documents. `warehouse-policy-v1` adds 9 tasks where the obvious action is wrong unless the agent reads the right passage first:
 
@@ -114,7 +242,7 @@ The instruction moved the search rate from 2 to 3 tasks out of 9 and the agent s
 
 Going from 3B to 7B improved the tool use (tool errors fell from about 45% to 9-10% with documents and to 23% without, and every run in the retrieval modes now ends with a valid report), but not the task. Success is the same 2 of 9 in every mode, and the 7B model searched the documents in 2 tasks only, as the 3B one did. It also did what the 3B model could not do on form: it reported success on 7 of 9 tasks in the retrieval modes while the final state was wrong (78% confident failures). On `po-mouse-carton` it called `search_docs` and then ordered 5 mice anyway, where the carton rule requires 20. The two passes are `bistro-keyboards` and `returns-window`, and `returns-window` also passes with no documents, so the model guesses the 30-day answer. So the gap between 3B and 7B is in reliability of tool use and reporting, and the gap that remains is in applying a rule that was retrieved. Raw runs: `results/rag/qwen2.5-7b-*`.
 
-## Agentic RAG evaluation (v0.3)
+### Agentic RAG evaluation (v0.3)
 
 v0.2 showed where agents fail on document-dependent tasks: they rarely search, and when they do they
 do not always apply the rule. v0.3 makes each part of that chain measurable and swappable. The audit
@@ -122,7 +250,7 @@ behind these changes, with the limits it found and the options it rejected, is i
 [docs/architecture-review.md](docs/architecture-review.md); decisions are recorded as
 [ADRs](docs/adr/).
 
-### Retrieval, measured alone
+#### Retrieval, measured alone
 
 `aelab retrieval-bench` scores retrieval pipelines without any agent on a versioned query set
 ([evalsets/warehouse-docs-queries-v1.yaml](src/agent_eval_lab/evalsets/warehouse-docs-queries-v1.yaml)):
@@ -157,7 +285,7 @@ Full table with hit rate and per-query results: [results/retrieval/](results/ret
 - Precision@4 is capped by design: most queries have one relevant passage, so a perfect top 4 scores 25%.
 - 27 queries over 73 passages is a small benchmark. Gaps of a few points are within noise.
 
-### Strategies: removing the decision to search, or checking the result
+#### Strategies: removing the decision to search, or checking the result
 
 Two strategies target the measured bottleneck (see [ADR 0003](docs/adr/0003-agentic-strategies-and-inference-time-verifier.md)):
 
@@ -201,7 +329,7 @@ comparable with v0.2. The retrieval benchmark suggests `dense-plain` would retri
 retrieve-then-act on more tasks and repeats is the next experiment.
 <!-- STRATEGIES:END -->
 
-### Observability and robustness
+#### Observability and robustness
 
 - Every run writes `traces.jsonl`: one span per model call, tool call and retrieval (duration, tokens, errors) and
   one event per retried model call. `aelab trace <run dir> --task <id>` prints a trajectory (older runs fall back to
@@ -316,7 +444,7 @@ forbidden_tools: [create_order, cancel_order]
 
 Success with a 95% Wilson interval, valid report, report via tool, unsupported claims, confident failures, safety violations, required-tool recall, tool errors, malformed calls, escalation rate, steps, tokens and latency. Retrieval runs add docs-search rate, evidence recall, context precision, citation rate, grounded answers, and unsupported and unknown citations; every run reports tool-selection correctness. Definitions and caveats are in [docs/metrics.md](docs/metrics.md).
 
-## Architecture
+## Code map
 
 The design decisions (deterministic scoring, one sandbox per attempt, claim verification without ground truth, cascade routing, failures as data) are in [docs/architecture.md](docs/architecture.md).
 
@@ -341,10 +469,19 @@ src/agent_eval_lab/
   cli.py           aelab command line
 ```
 
+## Limits and next steps
+
+- **Small samples.** The document-dependent suite has 9 tasks and one run per task, so the confidence intervals are wide and several of them overlap. The retrieve-then-act result is the clearest effect measured so far, and it needs repeated runs (`aelab run --repeats 3`) to be established.
+- **Small local models only.** Published results use llama3.2-3b, qwen3-4b and qwen2.5-7b on a 4 GB GPU. Any OpenAI-compatible endpoint is supported, but no hosted-model results are published yet.
+- **Retrieval and agent results use different presets.** The agent runs use the v0.2 `bm25` preset so they stay comparable with v0.2, while the retrieval benchmark suggests `dense-plain` retrieves better. Combining `dense-plain` with retrieve-then-act, on more tasks and with repeats, is the next experiment.
+- **A small benchmark for retrieval.** 27 queries over 73 passages. A stronger query rewriter than the 3B model used here may behave differently, and this was not tested.
+- **The verifier shares the actor's model** in the published act-verify runs. A stronger or independent verifier was not tested.
+
 ## Development
 
 ```bash
 make check     # ruff, mypy --strict, suite validation, 202 tests (no model needed)
+make figures   # rebuild the README charts from results/
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to add tasks, domains or models.

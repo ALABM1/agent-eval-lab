@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="400" viewBox="0 0 1000 400" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="999" height="399" rx="14" fill="#ffffff" stroke="#d0d5dd"/>
+<text x="28" y="40" font-size="19" font-weight="700" fill="#1d2939">The bottleneck is deciding to search, not retrieving well</text>
+<text x="28" y="62" font-size="13" fill="#667085">qwen2.5-7b, 9 document-dependent tasks, one run each, BM25. Source: results/strategies/README.md</text>
+<line x1="70" y1="330" x2="960" y2="330" stroke="#eaecf0" stroke-width="2"/>
+<text x="60.0" y="334.0" font-size="12" fill="#667085" text-anchor="end" font-weight="400">0%</text>
+<line x1="70" y1="275" x2="960" y2="275" stroke="#eaecf0" stroke-width="2"/>
+<text x="60.0" y="279.0" font-size="12" fill="#667085" text-anchor="end" font-weight="400">25%</text>
+<line x1="70" y1="220" x2="960" y2="220" stroke="#eaecf0" stroke-width="2"/>
+<text x="60.0" y="224.0" font-size="12" fill="#667085" text-anchor="end" font-weight="400">50%</text>
+<line x1="70" y1="165" x2="960" y2="165" stroke="#eaecf0" stroke-width="2"/>
+<text x="60.0" y="169.0" font-size="12" fill="#667085" text-anchor="end" font-weight="400">75%</text>
+<line x1="70" y1="110" x2="960" y2="110" stroke="#eaecf0" stroke-width="2"/>
+<text x="60.0" y="114.0" font-size="12" fill="#667085" text-anchor="end" font-weight="400">100%</text>
+<rect x="120" y="282" width="62" height="48" rx="5" fill="#98a2b3"/>
+<text x="151.0" y="273.6" font-size="14" fill="#1d2939" text-anchor="middle" font-weight="700">22%</text>
+<rect x="196" y="282" width="62" height="48" rx="5" fill="#6941c6"/>
+<text x="227.0" y="273.6" font-size="14" fill="#1d2939" text-anchor="middle" font-weight="700">22%</text>
+<rect x="272" y="158" width="62" height="172" rx="5" fill="#f04438"/>
+<text x="303.0" y="150.4" font-size="14" fill="#1d2939" text-anchor="middle" font-weight="700">78%</text>
+<text x="230.0" y="358.0" font-size="14" fill="#1d2939" text-anchor="middle" font-weight="600">Free choice (ReAct)</text>
+<rect x="400" y="233" width="62" height="97" rx="5" fill="#98a2b3"/>
+<text x="431.0" y="225.2" font-size="14" fill="#1d2939" text-anchor="middle" font-weight="700">44%</text>
+<rect x="476" y="257" width="62" height="73" rx="5" fill="#6941c6"/>
+<text x="507.0" y="249.4" font-size="14" fill="#1d2939" text-anchor="middle" font-weight="700">33%</text>
+<rect x="552" y="207" width="62" height="123" rx="5" fill="#f04438"/>
+<text x="583.0" y="198.8" font-size="14" fill="#1d2939" text-anchor="middle" font-weight="700">56%</text>
+<text x="510.0" y="358.0" font-size="14" fill="#1d2939" text-anchor="middle" font-weight="600">Act, then verify</text>
+<rect x="680" y="110" width="62" height="220" rx="5" fill="#98a2b3"/>
+<text x="711.0" y="102.0" font-size="14" fill="#1d2939" text-anchor="middle" font-weight="700">100%</text>
+<rect x="756" y="183" width="62" height="147" rx="5" fill="#6941c6"/>
+<text x="787.0" y="174.6" font-size="14" fill="#1d2939" text-anchor="middle" font-weight="700">67%</text>
+<rect x="832" y="257" width="62" height="73" rx="5" fill="#f04438"/>
+<text x="863.0" y="249.4" font-size="14" fill="#1d2939" text-anchor="middle" font-weight="700">33%</text>
+<text x="790.0" y="358.0" font-size="14" fill="#1d2939" text-anchor="middle" font-weight="600">Retrieve, then act</text>
+<rect x="120" y="82" width="12" height="12" rx="3" fill="#98a2b3"/>
+<text x="138.0" y="92.0" font-size="12" fill="#667085" text-anchor="start" font-weight="400">Searched the documents</text>
+<rect x="304" y="82" width="12" height="12" rx="3" fill="#6941c6"/>
+<text x="322.0" y="92.0" font-size="12" fill="#667085" text-anchor="start" font-weight="400">Task success</text>
+<rect x="418" y="82" width="12" height="12" rx="3" fill="#f04438"/>
+<text x="436.0" y="92.0" font-size="12" fill="#667085" text-anchor="start" font-weight="400">Confident failures</text>
+</svg>
